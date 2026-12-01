@@ -550,8 +550,7 @@ button.st__cap:hover { background: #2c14338a; }
   .hero__slider__wrap { width: 100%; }
   .hero__title { font-size: calc(var(--R) * .165); }
   .hero__sub { font-size: .8rem; margin-top: .75rem; }
-  .hero__cta { margin-top: 1rem; }
-  .hero__cta .pill { height: 2.75rem; padding: 0 1.1rem; font-size: .9rem; }
+  .hero__cta { display: none; }
   .sec { padding: 5rem 1rem; }
   .sec__head { flex-direction: column; align-items: flex-start; }
   .sec__title { font-size: 2.5rem; letter-spacing: -.06rem; }
@@ -875,23 +874,3 @@ button.st__cap:hover { background: #2c14338a; }
   .prc { display: none; }
 }
 
-/* ---------- Phones: ritual as normal sections, comfortable tap targets ---------- */
-@media screen and (max-width: 767px) {
-  .list__main__slide { height: auto; margin-bottom: .75rem; }
-  .list__main__content__wrap { height: auto; }
-  .list__main__content { position: relative; inset: auto; padding: 2.5rem 1rem 1.25rem; gap: 1.75rem; border-radius: 1.5rem; margin: 0 .5rem; }
-
-  /* every link and button at least 44px tall */
-  .menu__item a, .foot__cols a, .pcard__name a, .pdp__crumbs a, .pdp__rating, .hero__wrap a,
-  .shopall__cats button, .tabs button, .link-btn, .chip, .admin__tabs button, .foot__legal a {
-    min-height: 44px; display: inline-flex; align-items: center;
-  }
-  .pcard__name a { justify-content: center; }
-  .menu__links { gap: 0; }
-  .foot__cols ul { gap: 0; }
-  .qty button { width: 2.75rem; }
-  .qty { height: 2.75rem; }
-  .round { width: 2.5rem; height: 2.5rem; }
-  .header__right { gap: .4rem; }
-  .theme-btn { width: 2.25rem; height: 2.25rem; }
-}

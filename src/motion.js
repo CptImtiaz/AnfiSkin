@@ -271,7 +271,7 @@ export function initHome() {
     });
 
     /* ---------- Ritual: pinned 3D stack ---------- */
-    if (!rm && !matchMedia('(max-width: 767px)').matches) {
+    if (!rm) {
       const slides = $$('.list__main__slide');
       slides.forEach((slide, i) => {
         if (i === slides.length - 1) return;
