@@ -10,7 +10,7 @@
  * After editing this script later: Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.
  */
 const TOKEN = 'PASTE-A-LONG-RANDOM-TEXT-HERE';
-const SITE_URL = 'https://anfiskin-ahmedimtiaz44914-4983.vercel.app';
+const SITE_URL = 'https://anfiskin.vercel.app';
 
 const ORDER_HEADERS = [
   'Order ID', 'Date', 'Status', 'Name', 'Phone', 'Email', 'Division', 'District', 'Area', 'Address',
