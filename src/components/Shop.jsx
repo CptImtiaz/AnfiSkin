@@ -52,8 +52,8 @@ export default function Shop() {
     <section id="shop" className="sec">
       <div className="sec__head">
         <div className="tabs" role="tablist" aria-label="Shop collections">
-          <button role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>all products</button>
-          <button role="tab" aria-selected={tab === 'sets'} onClick={() => setTab('sets')}>sets</button>
+          <button role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>all <span className="it">products</span></button>
+          <button role="tab" aria-selected={tab === 'sets'} onClick={() => setTab('sets')}><span className="it">sets</span></button>
         </div>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '22rem' }}>
           The Lunelle collection: four formulas, built to layer. Clean, vegan and gentle enough for every day.
