@@ -1,7 +1,7 @@
 // POST /api/orders — place a cash-on-delivery order (signed in with Google).
 // The order is validated and priced here, then added as a row to the Google Sheet.
 import { buildOrder, orderId, ValidationError } from '../server/orders.js';
-import { googleUser, json, readJson, sendToSheet } from '../server/http.js';
+import { callSheet, googleUser, json, readJson } from '../server/http.js';
 
 export async function POST(request) {
   if (!process.env.ORDERS_SHEET_URL) {
@@ -28,7 +28,7 @@ export async function POST(request) {
 
   const row = { ...order, id: orderId(), email: user.email, created_at: new Date().toISOString() };
   try {
-    const sent = await sendToSheet(row);
+    const sent = await callSheet('order', { order: row });
     if (!sent.ok) {
       console.error('sheet append failed', sent.reason);
       return json({ error: 'We could not save your order. Please try again.' }, 502);

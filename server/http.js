@@ -37,16 +37,19 @@ export async function googleUser(request) {
   }
 }
 
-/** Appends an order to the Google Sheet through the Apps Script web app (script in docs/apps-script.gs). */
-export async function sendToSheet(order) {
+/**
+ * Calls the Google Sheet's Apps Script web app (script in docs/apps-script.gs).
+ * `action` is 'order' (append an order row) or 'welcome' (record a customer, email them once).
+ */
+export async function callSheet(action, payload) {
   const url = process.env.ORDERS_SHEET_URL;
   if (!url) return { ok: false, reason: 'not-configured' };
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'text/plain;charset=utf-8' }, // Apps Script reads the raw body
-    body: JSON.stringify({ token: process.env.ORDERS_SHEET_TOKEN || '', order }),
+    body: JSON.stringify({ token: process.env.ORDERS_SHEET_TOKEN || '', action, ...payload }),
     redirect: 'follow',
   });
   const out = await res.json().catch(() => ({}));
-  return { ok: res.ok && out.ok === true, reason: out.error };
+  return { ok: res.ok && out.ok === true, reason: out.error, ...out };
 }

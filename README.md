@@ -45,6 +45,8 @@ There is no database yet. Customers sign in with Google, and each order is check
 
 Each order becomes a row with order ID, Dhaka time, status, customer details, items and totals. Change the *Status* column as you call, ship and deliver.
 
+**Welcome email.** The first time someone signs in, `api/welcome.js` verifies their Google token and asks the same script to add them to a *Customers* tab and send a one-time "Welcome to AnfiSkin" email from your Gmail (display name "AnfiSkin"). Anyone already in the tab never gets it twice. Gmail allows about 100 such emails a day (1,500 on Google Workspace); if the limit is hit, the *Welcome email* column says so. Run `testWelcome` in the Apps Script editor to send yourself a preview.
+
 How it stays safe: the browser sends Google's signed ID token with each order, and `api/orders.js` verifies it against Google's keys and this site's Client ID. Prices and delivery are recalculated on the server. The sheet only accepts requests carrying `ORDERS_SHEET_TOKEN`.
 
 "My account" shows the customer's Google profile and the orders placed from that device. Saved delivery details are kept on the device.

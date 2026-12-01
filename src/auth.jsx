@@ -25,6 +25,17 @@ function decode(token) {
 }
 const fresh = (t) => !!t && t.exp * 1000 > Date.now() + 60_000;
 
+/** Asks the server to send the one-time welcome email (it skips customers it already knows). */
+function welcome(credential, email) {
+  const KEY = 'anfiskin_welcomed';
+  const done = store.get(KEY) || [];
+  if (done.includes(email)) return;
+  fetch('/api/welcome', { method: 'POST', headers: { authorization: `Bearer ${credential}` } })
+    .then((r) => r.json())
+    .then((r) => r.ok && store.set(KEY, [...done, email].slice(-20)))
+    .catch(() => {});
+}
+
 let gisPromise;
 function loadGoogle() {
   return (gisPromise ||= new Promise((resolve, reject) => {
@@ -59,6 +70,7 @@ export function AuthProvider({ children }) {
     setUser(profile);
     setToken(t);
     setError('');
+    welcome(credential, profile.email);
   }, []);
 
   /** Loads Google's script and initialises it once. */
