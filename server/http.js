@@ -10,8 +10,9 @@ export const json = (data, status = 200) =>
 let admin;
 /** Server-only client using the service-role key. Never exposed to the browser. */
 export function db() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Provided by the Vercel Supabase integration (or .env.local in development).
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
   return (admin ||= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }));
 }

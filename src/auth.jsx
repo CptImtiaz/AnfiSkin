@@ -1,45 +1,67 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Public values only. NEXT_PUBLIC_* come from the Vercel Supabase integration; VITE_* from .env.local.
+const env = import.meta.env;
+const url = env.NEXT_PUBLIC_SUPABASE_URL || env.VITE_SUPABASE_URL;
+const anonKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+const configured = !!(url && anonKey);
 
-/** Browser client (public anon key only). Null until the store's Supabase project is connected. */
-export const supabase = url && anonKey ? createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } }) : null;
+// The Supabase library is loaded as its own chunk so it never delays the first paint.
+let clientPromise;
+const getClient = () =>
+  (clientPromise ||= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } })
+  ));
+
+// Pages that need the session right away; elsewhere the client loads when the browser is idle.
+const needsAuthNow = () => /^\/(checkout|account|admin)/.test(location.pathname) || /access_token=|[?&]code=/.test(location.href);
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(!!supabase);
+  const [loading, setLoading] = useState(configured);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    if (!configured) return;
+    let sub;
+    let cancelled = false;
+    const start = () =>
+      getClient().then((supabase) => {
+        if (cancelled) return;
+        supabase.auth.getSession().then(({ data }) => {
+          setSession(data.session);
+          setLoading(false);
+        });
+        sub = supabase.auth.onAuthStateChange((_e, s) => setSession(s)).data.subscription;
+      });
+    let idle;
+    if (needsAuthNow()) start();
+    else idle = (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(start);
+    return () => {
+      cancelled = true;
+      sub?.unsubscribe();
+      if (idle && window.cancelIdleCallback) cancelIdleCallback(idle);
+    };
   }, []);
 
   const back = (path) => `${location.origin}${path || location.pathname}`;
 
   const signInWithGoogle = useCallback(async (path) => {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back(path) } });
+    const { error } = await (await getClient()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back(path) } });
     if (error) throw error;
   }, []);
 
   const signInWithEmail = useCallback(async (email, path) => {
-    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: back(path) } });
+    const { error } = await (await getClient()).auth.signInWithOtp({ email, options: { emailRedirectTo: back(path) } });
     if (error) throw error;
   }, []);
 
-  const signOut = useCallback(() => supabase?.auth.signOut(), []);
+  const signOut = useCallback(async () => (await getClient()).auth.signOut(), []);
 
   /** fetch() with the signed-in user's token; returns parsed JSON or throws with the server's message. */
   const api = useCallback(async (path, { method = 'GET', body } = {}) => {
-    const { data } = await supabase.auth.getSession();
+    const { data } = await (await getClient()).auth.getSession();
     const res = await fetch(path, {
       method,
       headers: {
@@ -55,7 +77,7 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      configured: !!supabase,
+      configured,
       loading,
       session,
       user: session?.user ?? null,
@@ -63,7 +85,7 @@ export function AuthProvider({ children }) {
       signInWithEmail,
       signOut,
       api,
-      saveProfile: (data) => supabase.auth.updateUser({ data }),
+      saveProfile: async (data) => (await getClient()).auth.updateUser({ data }),
     }),
     [loading, session, signInWithGoogle, signInWithEmail, signOut, api]
   );

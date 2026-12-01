@@ -42,5 +42,6 @@ function apiFunctions() {
 export default defineConfig(({ mode }) => {
   // Make server-side variables from .env.local available to the /api functions in dev.
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''), process.env);
-  return { plugins: [react(), apiFunctions()] };
+  // NEXT_PUBLIC_ is the prefix the Vercel Supabase integration uses for browser-safe values.
+  return { envPrefix: ['VITE_', 'NEXT_PUBLIC_'], plugins: [react(), apiFunctions()] };
 });
