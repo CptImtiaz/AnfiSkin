@@ -56,7 +56,7 @@ export default function Shop() {
           <button role="tab" aria-selected={tab === 'sets'} onClick={() => setTab('sets')}>sets</button>
         </div>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '22rem' }}>
-          The Lunelle collection: four formulas, built to layer. Clean, vegan and gentle enough for every day.
+          Four formulas that work on their own and even better together. Light enough for Dhaka summers, gentle enough for every day.
         </p>
       </div>
       <div className="shop-grid swap" key={tab} role="tabpanel">

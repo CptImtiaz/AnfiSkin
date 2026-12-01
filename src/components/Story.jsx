@@ -10,8 +10,8 @@ const WORDMARKS = [
 
 export function How() {
   const phrases = [
-    <>Clean actives</>,
-    <>Visible results</>,
+    <>Short ingredient lists</>,
+    <>Made for humid days</>,
     <>Keeps the <span className="it">glow</span></>,
   ];
   return (
@@ -20,15 +20,14 @@ export function How() {
         <div className="how__left">
           <div className="u-tag dot-tag">Our philosophy</div>
           <h2 className="sec__title" data-flash="">
-            From <span className="it">nature</span>
+            Skincare made
             <br />
-            to your nightly
+            for our
             <br />
-            ritual.
+            <span className="it">weather.</span>
           </h2>
           <p>
-            Every AnfiSkin formula pairs a botanical hero with one proven active, at the dose that works,
-            with nothing your skin doesn’t need.
+            Sticky summers, dusty roads, long days in air-conditioning. We keep our formulas short: one ingredient that does the real work, a few plant extracts to keep it gentle, and nothing heavy that sits on your skin.
           </p>
         </div>
         <div className="how__right">
@@ -42,7 +41,7 @@ export function How() {
         </div>
       </div>
       <div className="how__bottom">
-        <div className="u-tag">As featured in</div>
+        <div className="u-tag">Brands we admire</div>
         <div className="marquee">
           {[0, 1].map((r) => (
             <div className="marquee__row" key={r} aria-hidden={r === 1 || undefined}>
@@ -90,8 +89,8 @@ export function Community() {
               <div className="d2__main">
                 <div className="d2__head">
                   <div>
-                    <b>Real glow, tagged by you</b>
-                    <small>Lunelle Serum · 10 of 2,400 looks</small>
+                    <b>Tagged #AnfiGlow</b>
+                    <small>Photos from customers using the Radiance serum</small>
                   </div>
                   <a href="/products/radiance-serum" className="d2__gen">✦ Shop the serum</a>
                 </div>
@@ -115,14 +114,12 @@ export function Community() {
 
           <div className="ai__title">
             <h3 className="u-h3" data-flash="">
-              One serum,
+              Your photos,
               <br />
-              a thousand glows.
+              your <span className="it">glow.</span>
             </h3>
             <p className="u-body-2 u-fonts-64">
-              Morning light, garden walks, bedtime routines: see how our community wears the Lunelle glow,
-              <br />
-              then shop the exact products behind every look.
+              Customers send us photos every week. Post yours with #AnfiGlow on Instagram or Facebook and you might see it here.
             </p>
           </div>
         </div>
@@ -134,22 +131,22 @@ export function Community() {
 const STEPS = [
   {
     cls: 's1', h: <>Step one,<br />gently <span className="it">cleanse.</span></>, n: '01',
-    b: [['Low-foam gel', 'Lifts sunscreen and makeup / without stripping the barrier.'], ['pH balanced 5.5', 'Leaves skin soft, never tight, / morning and night.']],
+    b: [['Low-foam gel', 'Takes off sunscreen and the day’s dust / without that tight feeling.'], ['pH 5.5', 'Skin feels soft and comfortable / after every wash.']],
     cards: [{ img: 'styled:1', w: 1, cap: 'velvet-gel' }, { img: 'base:1', pick: 1, chip: 'Best seller' }, { img: 'life:0', fy: 0.3 }, { img: 'ringa:2' }],
   },
   {
     cls: 's2', h: <>Then treat with<br />a <span className="it">serum.</span></>, n: '02',
-    b: [['10% niacinamide', 'Visibly refines pores and evens / tone in four weeks.'], ['Lightweight dropper', 'Three drops, pressed in. / Absorbs in seconds.']],
+    b: [['10% niacinamide', 'Helps with oily patches and / uneven tone over a few weeks.'], ['Three drops is enough', 'It sinks in fast, so you can / move on in a minute.']],
     cards: [{ img: 'styled:0', w: 1, cap: 'radiance-serum', chip: 'Restocked', spin: 1 }, { img: 'base:0' }, { img: 'ringa:1' }, { img: 'styled2:2' }],
   },
   {
     cls: 's3', h: <>Seal it in,<br />stay <span className="it">hydrated.</span></>, n: '03',
-    b: [['Peptides & ceramides', 'Rebuilds the moisture barrier / overnight, every night.'], ['Cloud texture', 'Rich enough for winter, / light enough for summer.']],
+    b: [['Peptides and ceramides', 'Helps skin that feels dry / from AC and sun recover.'], ['Light, whipped texture', 'Rich enough for winter, / never greasy in July.']],
     cards: [{ img: 'styled2:3', w: 1, cap: 'cloud-cream' }, { img: 'ringb:0', pick: 1, chip: 'Fan favourite' }, { img: 'styled2:1' }, { img: 'life:2', fy: 0.35, pick: 1, chip: 'New' }],
   },
   {
     cls: 's4', h: <>Glow by day,<br />stay <span className="it">protected.</span></>, n: '04',
-    b: [['Antioxidant day oil', 'Vitamin E and squalane shield / against daily stressors.'], ['Layers under SPF', 'No pilling, no grease. / Just a soft-focus finish.']],
+    b: [['Day oil with vitamin E', 'Two drops before sunscreen / for a soft, healthy shine.'], ['Works under sunscreen', 'No pilling, and no oily / shine by lunchtime.']],
     cards: [{ img: 'life:3', w: 1, cap: 'dew-oil' }, { img: 'studio:1', fy: 0.2 }, { img: 'base:3' }, { img: 'pre:1', fy: 0.3 }],
   },
 ];
@@ -165,7 +162,7 @@ export function Ritual() {
           A four-step <span className="it">ritual.</span>
         </h2>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '24rem' }}>
-          Ten minutes a day, four products that work together. Scroll through the routine, then add the full set for ৳3,650.
+          Four steps, about ten minutes, morning and night. Scroll down to see how they fit together, or get all three main products in one set for ৳3,650.
         </p>
       </div>
       <div className="list__wrap">

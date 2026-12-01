@@ -86,7 +86,7 @@ export function AccountPage() {
   const [orders] = useState(() => localOrders.list());
 
   useEffect(() => {
-    document.title = 'My account — AnfiSkin';
+    document.title = 'AnfiSkin: My account';
   }, []);
 
   return (

@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, DELIVERY, FREE_SHIPPING, POLICY_DATE, tk } from '../data
 
 function Page({ title, children }) {
   useEffect(() => {
-    document.title = `${title} — AnfiSkin`;
+    document.title = `AnfiSkin: ${title}`;
   }, [title]);
   return (
     <article className="legal">
@@ -83,7 +83,7 @@ export function TermsPage() {
       <h2>Payment and delivery</h2>
       <ul>
         <li>Payment is cash on delivery only. Please pay the delivery person when your parcel arrives.</li>
-        <li>Delivery is {tk(DELIVERY.inside)} inside Dhaka city (usually 1–2 days) and {tk(DELIVERY.outside)} elsewhere in Bangladesh (usually 2–4 days), free on orders over {tk(FREE_SHIPPING)}.</li>
+        <li>Delivery is {tk(DELIVERY.inside)} inside Dhaka city (usually 1 to 2 days) and {tk(DELIVERY.outside)} elsewhere in Bangladesh (usually 2 to 4 days), free on orders over {tk(FREE_SHIPPING)}.</li>
         <li>Please check your parcel when it arrives. If something is damaged or wrong, tell the delivery person and contact us.</li>
       </ul>
 

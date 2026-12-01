@@ -59,7 +59,7 @@ function Confirmation({ order }) {
         <div className="co__tick" aria-hidden="true">✓</div>
         <h1 className="sec__title">Thank you, <span className="it">{order.customer.name.split(' ')[0]}.</span></h1>
         <p className="u-fonts-64">
-          Your order <b>{order.id}</b> is placed. We’ll call <b>{order.customer.phone}</b> to confirm it, then dispatch within 1–2 days.
+          Your order <b>{order.id}</b> is placed. We’ll call <b>{order.customer.phone}</b> to confirm it, then send it out within 1 to 2 days.
           Please keep <b>{tk(order.total)}</b> in cash ready for the delivery person.
         </p>
         <div className="plan__btns" style={{ justifyContent: 'center' }}>
@@ -85,7 +85,7 @@ export default function Checkout() {
   const [status, setStatus] = useState({ busy: false, error: '' });
 
   useEffect(() => {
-    document.title = 'Checkout — AnfiSkin';
+    document.title = 'AnfiSkin: Checkout';
     return () => {
       try { sessionStorage.removeItem(LAST); } catch { /* ignore */ }
     };
@@ -223,12 +223,12 @@ export default function Checkout() {
                 <div className="co__opts">
                   <label className={`co__opt ${zone === 'inside' ? 'on' : ''} ${form.district && form.district !== 'Dhaka' ? 'off' : ''}`}>
                     <input type="radio" name="zone" id="co-zone" checked={zone === 'inside'} onChange={() => setZone('inside')} disabled={!!form.district && form.district !== 'Dhaka'} />
-                    <span><b>Inside Dhaka city</b><small>1–2 days</small></span>
+                    <span><b>Inside Dhaka city</b><small>1 to 2 days</small></span>
                     <span>{subtotal >= FREE_SHIPPING ? 'Free' : tk(DELIVERY.inside)}</span>
                   </label>
                   <label className={`co__opt ${zone === 'outside' ? 'on' : ''}`}>
                     <input type="radio" name="zone" checked={zone === 'outside'} onChange={() => setZone('outside')} />
-                    <span><b>Outside Dhaka city</b><small>2–4 days, all districts</small></span>
+                    <span><b>Outside Dhaka city</b><small>2 to 4 days, all 64 districts</small></span>
                     <span>{subtotal >= FREE_SHIPPING ? 'Free' : tk(DELIVERY.outside)}</span>
                   </label>
                 </div>
@@ -251,7 +251,7 @@ export default function Checkout() {
               <button className="pill co__submit" type="submit" disabled={status.busy}>
                 {status.busy ? 'Placing your order…' : `Place order · ${tk(subtotal + delivery)}`}
               </button>
-              <p className="u-small-text-1 u-fonts-50">By placing your order you agree to receive a confirmation call from AnfiSkin.</p>
+              <p className="u-small-text-1 u-fonts-50">We'll call you to confirm before we send anything.</p>
             </form>
         </div>
         <Summary lines={lines} subtotal={subtotal} delivery={delivery} zoneLabel={zoneLabel} />
