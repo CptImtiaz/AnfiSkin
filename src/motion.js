@@ -10,6 +10,16 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** True until the first page view has been handled (preloader runs at most once per load). */
+let firstView = true;
+
+const hidePreloader = () => {
+  const pre = $('.preloader');
+  if (pre) pre.style.display = 'none';
+  document.documentElement.classList.remove('is-loading');
+};
 
 /** Wrap every word in a span, keeping nested markup (italics, <br>) intact. */
 function splitWords(el, cls) {
@@ -42,9 +52,47 @@ const flashColors = () => {
   return [cs.getPropertyValue('--flash-a').trim(), cs.getPropertyValue('--flash-b').trim()];
 };
 
-export function initMotion() {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cleanups = [];
+/** Letter-roll hover on [hover-stagger] labels inside `root` (each element set up once). */
+function hoverStagger(root = document) {
+  if (reduced()) return;
+  $$('[hover-stagger]:not([data-hs])', root).forEach((el) => {
+    el.dataset.hs = '1';
+    const target = el.closest('[hover-stagger-wrap]') || el;
+    const cs = getComputedStyle(el);
+    if (cs.position === 'static') el.style.position = 'relative';
+    if (cs.display === 'inline') el.style.display = 'inline-block';
+    el.style.overflow = 'hidden';
+    el.style.webkitMaskImage = el.style.maskImage = 'linear-gradient(#000 0 0)';
+    el.style.webkitMaskSize = el.style.maskSize = '100% 70%';
+    el.style.webkitMaskPosition = el.style.maskPosition = 'center';
+    el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat';
+    const a = document.createElement('span');
+    a.textContent = el.textContent;
+    a.style.display = 'inline-block';
+    el.textContent = '';
+    el.appendChild(a);
+    const b = a.cloneNode(true);
+    Object.assign(b.style, { position: 'absolute', left: 0, top: '100%' });
+    el.appendChild(b);
+    const ca = new SplitType(a, { types: 'chars' }).chars;
+    const cb = new SplitType(b, { types: 'chars' }).chars;
+    const tl = gsap.timeline({ paused: true, defaults: { duration: 0.2, stagger: 0.02, ease: 'power1.inOut' } })
+      .fromTo(ca, { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 1 }, 0)
+      .fromTo(cb, { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 1 }, 0);
+    target.addEventListener('mouseenter', () => tl.restart());
+    target.addEventListener('mouseleave', () => tl.reverse());
+  });
+}
+
+/* =====================================================================
+ * Global: header, menu, theme, scroll %. Runs once for the whole app.
+ * ===================================================================== */
+export function initGlobal({ isHome }) {
+  if (!isHome) {
+    // Landing directly on a product page: no preloader, no header intro.
+    firstView = false;
+    hidePreloader();
+  }
 
   $$('[data-current-year]').forEach((s) => (s.textContent = new Date().getFullYear()));
 
@@ -56,126 +104,10 @@ export function initMotion() {
     $('meta[name="theme-color"]')?.setAttribute('content', on ? '#f9f0f5' : '#0b090d');
     if (!initial) dispatchEvent(new CustomEvent('theme:changed', { detail: on }));
   };
-  const saved = store.get('anfiskin-light');
-  applyTheme(saved === 'false' ? false : true, true);
+  applyTheme(store.get('anfiskin-light') !== 'false', true);
   $$('[data-theme-toggle]').forEach((b) =>
     b.addEventListener('click', () => applyTheme(!document.body.classList.contains('light')))
   );
-
-  /* ---------- Hidden intro states ---------- */
-  const headerBits = ['.header__logo a', '.header__main', '.menu__wrap-main', '.is-header-btn'];
-  if (!reduced) {
-    gsap.set('[data-hero-text]', { opacity: 0 });
-    gsap.set('[data-hero-cta]', { opacity: 0, y: 16 });
-    gsap.set(headerBits, { opacity: 0, y: 24, scale: 0.9 });
-    gsap.set('.hero__card', { opacity: 0, scale: 0.5 });
-    gsap.set('.hero .chip', { opacity: 0, x: 40, scale: 0.9 });
-  }
-
-  /* ---------- Ring ---------- */
-  $$('.hero__carousel__deg').forEach((h) => {
-    const d = +h.dataset.deg;
-    gsap.set(h, { rotate: d });
-    gsap.set($('.ph', h), { rotate: -d });
-  });
-  if (!reduced) {
-    gsap.to('.hero__carousel__in', { rotate: 360, duration: 32, ease: 'none', repeat: -1 });
-    gsap.to('.hero__card .ph', { rotate: '-=360', duration: 32, ease: 'none', repeat: -1 });
-  }
-
-  /* ---------- Hero intro ---------- */
-  const playHeroIntro = () => {
-    const [a, b] = flashColors();
-    const tl = gsap.timeline();
-    $$('[data-hero-text]').forEach((el) => {
-      const words = splitWords(el, 'hero-flash-word');
-      gsap.set(words, { opacity: 0, color: a });
-      gsap.set(el, { opacity: 1 });
-      tl.to(words, {
-        keyframes: [
-          { opacity: 1, color: a, duration: 0.05 },
-          { color: b, duration: 0.05 },
-          { opacity: (i, w) => +w.dataset.finalOpacity, color: 'var(--fonts-100)', duration: 0.05 },
-        ],
-        stagger: 0.2,
-        ease: 'power2.out',
-        onComplete: () => gsap.set(words, { clearProps: 'color' }),
-      }, 0);
-    });
-    const pop = { opacity: 1, y: 0, scale: 1, ease: 'power2.out' };
-    tl.to('.header__logo a', { ...pop, duration: 0.5 }, 0.1)
-      .to(['.header__main', '.menu__wrap-main'], { ...pop, duration: 0.6 }, 0.2)
-      .to('.hero__card', { opacity: 1, scale: 1, duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 0.3)
-      .to('.is-header-btn', { ...pop, duration: 0.5 }, 0.35)
-      .to('.hero .chip', { opacity: 1, x: 0, scale: 1, duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 0.35)
-      .to('[data-hero-cta]', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.9);
-  };
-  if (!reduced) document.addEventListener('preloader:done', playHeroIntro, { once: true });
-
-  /* ---------- Preloader ---------- */
-  (function preloader() {
-    const pre = $('.preloader');
-    if (!pre) return;
-    if (reduced) {
-      pre.style.display = 'none';
-      document.documentElement.classList.remove('is-loading');
-      return;
-    }
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      const returning = store.get('anfiskin_preloader_v1') === '1';
-      store.set('anfiskin_preloader_v1', '1');
-      const sp = returning ? 1 / 5 : 1;
-      scrollTo(0, 0);
-      document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
-
-      const imgs = $$('[data-pre-img]', pre);
-      let idx = 0;
-      const iv = setInterval(() => {
-        imgs.forEach((im, i) => (im.style.zIndex = i === idx ? 9 : 1));
-        idx = (idx + 1) % imgs.length;
-      }, 500 * sp);
-
-      const counter = $('[data-counter]', pre);
-      if (returning) {
-        counter.textContent = 'Synced';
-        gsap.fromTo(counter, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.2, delay: 0.1, ease: 'power2.out' });
-      } else {
-        const steps = [0, 17, 35, 58, 76, 89, 100];
-        const ct = gsap.timeline({ delay: 0.5 });
-        const v = { n: 0 };
-        for (let i = 1; i < steps.length; i++) {
-          ct.fromTo(v, { n: steps[i - 1] }, {
-            n: steps[i], duration: 2.5 / 6, ease: 'power2.out',
-            onUpdate: () => (counter.textContent = Math.round(v.n)),
-          });
-        }
-      }
-
-      const kids = [...pre.children];
-      gsap.timeline({
-        onComplete: () => {
-          document.documentElement.classList.remove('is-loading');
-          pre.style.visibility = 'hidden';
-          document.dispatchEvent(new Event('preloader:done'));
-          clearInterval(iv);
-          gsap.delayedCall(1 * sp, () => {
-            document.documentElement.style.overflow = document.body.style.overflow = '';
-            ScrollTrigger.refresh();
-          });
-        },
-      })
-        .set(kids, { visibility: 'visible' })
-        .fromTo(kids, { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', duration: 1 * sp, stagger: 0.05 * sp, ease: 'power2.out' })
-        .to(kids, { opacity: 0, filter: 'blur(20px)', duration: 1 * sp, delay: 2.5 * sp, stagger: 0.05 * sp, ease: 'power2.in' })
-        .to(pre, { opacity: 0, duration: 0.6 * sp, ease: 'power2.in' });
-    };
-    if (document.readyState === 'complete') start();
-    else addEventListener('load', start, { once: true });
-    setTimeout(start, 8000);
-  })();
 
   /* ---------- Menu ---------- */
   (function menu() {
@@ -185,15 +117,15 @@ export function initMotion() {
     const [top, bot] = $$('.menu-btn__line', btn);
     const groups = $$('.menu__item', card);
     const mq = (q) => matchMedia(q).matches;
-    const closed = () => (mq('(max-width: 767px)')
-      ? { width: '15.5rem', height: '2.7rem', y: '.5rem', padding: 0 }
-      : { width: '15rem', height: '2.7rem', y: '1.25rem', padding: 0 });
+    const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const pill = $('.header__main');
+    // Collapsed, the card hides exactly behind the header pill.
+    const closed = () => ({ width: pill.offsetWidth, height: pill.offsetHeight, y: mq('(max-width: 767px)') ? '.45rem' : '.75rem', padding: 0 });
     const opened = () => (mq('(max-width: 991px)')
       ? { width: '16.2rem', height: '39rem', padding: '5rem 1rem 1rem 1rem' }
       : { width: '18rem', height: '39rem', padding: '6.25rem 1.25rem 2.5rem 1.25rem' });
 
     gsap.set(card, { ...closed(), overflow: 'hidden' });
-    const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
     gsap.set(top, { y: -0.2 * rem() });
     gsap.set(bot, { y: 0.2 * rem() });
 
@@ -259,123 +191,235 @@ export function initMotion() {
     });
   })();
 
-  /* ---------- Hover stagger ---------- */
-  if (!reduced) {
-    $$('[hover-stagger]').forEach((el) => {
-      const target = el.closest('[hover-stagger-wrap]') || el;
-      const cs = getComputedStyle(el);
-      if (cs.position === 'static') el.style.position = 'relative';
-      if (cs.display === 'inline') el.style.display = 'inline-block';
-      el.style.overflow = 'hidden';
-      el.style.webkitMaskImage = el.style.maskImage = 'linear-gradient(#000 0 0)';
-      el.style.webkitMaskSize = el.style.maskSize = '100% 70%';
-      el.style.webkitMaskPosition = el.style.maskPosition = 'center';
-      el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat';
-      const a = document.createElement('span');
-      a.textContent = el.textContent;
-      a.style.display = 'inline-block';
-      el.textContent = '';
-      el.appendChild(a);
-      const b = a.cloneNode(true);
-      Object.assign(b.style, { position: 'absolute', left: 0, top: '100%' });
-      el.appendChild(b);
-      const ca = new SplitType(a, { types: 'chars' }).chars;
-      const cb = new SplitType(b, { types: 'chars' }).chars;
-      const tl = gsap.timeline({ paused: true, defaults: { duration: 0.2, stagger: 0.02, ease: 'power1.inOut' } })
-        .fromTo(ca, { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 1 }, 0)
-        .fromTo(cb, { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 1 }, 0);
-      target.addEventListener('mouseenter', () => tl.restart());
-      target.addEventListener('mouseleave', () => tl.reverse());
-    });
-  }
+  hoverStagger($('.header'));
+  hoverStagger($('.menu'));
 
-  /* ---------- Scroll % ---------- */
+  /* ---------- Scroll % + header backdrop ---------- */
   const progress = $('#progress');
-  let raf1;
+  const header = $('.header');
   const tick = () => {
+    header.classList.toggle('is-scrolled', scrollY > 40);
     const m = document.documentElement.scrollHeight - innerHeight;
     const v = m <= 0 ? 0 : Math.min(100, Math.max(0, (scrollY / m) * 100));
     progress.textContent = `${Math.round(v)}%`;
-    raf1 = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   };
   tick();
-  cleanups.push(() => cancelAnimationFrame(raf1));
+}
 
-  /* ---------- Scroll word flashes ---------- */
-  $$('[data-flash], [data-flash-stb]').forEach((el) => {
-    const words = splitWords(el, 'flash-word');
-    if (reduced) return;
-    const ink = el.hasAttribute('data-flash-stb') ? 'var(--ink)' : 'var(--fonts-100)';
-    const [a, b] = flashColors();
-    gsap.set(words, { opacity: 0, color: a });
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 90%',
-      once: true,
-      onEnter: () => {
-        const [fa, fb] = flashColors();
-        gsap.to(words, {
-          keyframes: [
-            { opacity: 1, color: fa, duration: 0.2, ease: 'power2.out' },
-            { color: fb, duration: 0.05 },
-            { color: ink, duration: 0.1 },
-          ],
-          stagger: 0.1,
-          onComplete: () => gsap.set(words, { clearProps: 'color' }),
-        });
-      },
+/* =====================================================================
+ * Home page: preloader, hero intro, ring, flashes, crawl, ritual stack.
+ * Returns a cleanup so it can be torn down when leaving the page.
+ * ===================================================================== */
+export function initHome() {
+  const rm = reduced();
+  const raf = [];
+  const disposers = [];
+  const playPreloader = firstView && !rm;
+  firstView = false;
+
+  const ctx = gsap.context(() => {
+    /* ---------- Hidden intro states ---------- */
+    if (!rm) {
+      gsap.set('[data-hero-text]', { opacity: 0 });
+      gsap.set('[data-hero-cta]', { opacity: 0, y: 16 });
+      gsap.set('.hero__card', { opacity: 0, scale: 0.5 });
+      gsap.set('.hero .chip', { opacity: 0, x: 40, scale: 0.9 });
+      if (playPreloader) gsap.set(['.header__logo a', '.header__main', '.menu__wrap-main', '.is-header-btn'], { opacity: 0, y: 24, scale: 0.9 });
+    }
+
+    /* ---------- Ring ---------- */
+    $$('.hero__carousel__deg').forEach((h) => {
+      const d = +h.dataset.deg;
+      gsap.set(h, { rotate: d });
+      gsap.set($('.ph', h), { rotate: -d });
     });
+    if (!rm) {
+      gsap.to('.hero__carousel__in', { rotate: 360, duration: 32, ease: 'none', repeat: -1 });
+      gsap.to('.hero__card .ph', { rotate: '-=360', duration: 32, ease: 'none', repeat: -1 });
+    }
+
+    /* ---------- Scroll word flashes ---------- */
+    $$('[data-flash], [data-flash-stb]', $('.page')).forEach((el) => {
+      const words = splitWords(el, 'flash-word');
+      if (rm) return;
+      const ink = el.hasAttribute('data-flash-stb') ? 'var(--ink)' : 'var(--fonts-100)';
+      gsap.set(words, { opacity: 0, color: flashColors()[0] });
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 90%',
+        once: true,
+        onEnter: () => {
+          const [fa, fb] = flashColors();
+          gsap.to(words, {
+            keyframes: [
+              { opacity: 1, color: fa, duration: 0.2, ease: 'power2.out' },
+              { color: fb, duration: 0.05 },
+              { color: ink, duration: 0.1 },
+            ],
+            stagger: 0.1,
+            onComplete: () => gsap.set(words, { clearProps: 'color' }),
+          });
+        },
+      });
+    });
+
+    /* ---------- Ritual: pinned 3D stack ---------- */
+    if (!rm) {
+      const slides = $$('.list__main__slide');
+      slides.forEach((slide, i) => {
+        if (i === slides.length - 1) return;
+        const wrap = $('.list__main__content__wrap', slide);
+        const card = $('.list__main__content', slide);
+        gsap.to(card, {
+          rotationZ: (Math.random() - 0.5) * 10,
+          scale: 0.7,
+          rotationX: 40,
+          ease: 'power1.in',
+          scrollTrigger: { pin: wrap, trigger: slide, start: 'top 0%', end: () => '+=' + innerHeight, scrub: true, invalidateOnRefresh: true },
+        });
+        gsap.to(card, {
+          autoAlpha: 0,
+          ease: 'power1.in',
+          scrollTrigger: { trigger: card, start: 'top -80%', end: () => '+=' + innerHeight * 0.5, scrub: true, invalidateOnRefresh: true },
+        });
+      });
+    }
   });
+
+  hoverStagger($('.page'));
+
+  /* ---------- Hero intro ---------- */
+  const playHeroIntro = () => ctx.add(() => {
+    const [a, b] = flashColors();
+    const tl = gsap.timeline();
+    $$('[data-hero-text]').forEach((el) => {
+      const words = splitWords(el, 'hero-flash-word');
+      gsap.set(words, { opacity: 0, color: a });
+      gsap.set(el, { opacity: 1 });
+      tl.to(words, {
+        keyframes: [
+          { opacity: 1, color: a, duration: 0.05 },
+          { color: b, duration: 0.05 },
+          { opacity: (i, w) => +w.dataset.finalOpacity, color: 'var(--fonts-100)', duration: 0.05 },
+        ],
+        stagger: 0.2,
+        ease: 'power2.out',
+        onComplete: () => gsap.set(words, { clearProps: 'color' }),
+      }, 0);
+    });
+    const pop = { opacity: 1, y: 0, scale: 1, ease: 'power2.out' };
+    if (playPreloader) {
+      tl.to('.header__logo a', { ...pop, duration: 0.5 }, 0.1)
+        .to(['.header__main', '.menu__wrap-main'], { ...pop, duration: 0.6 }, 0.2)
+        .to('.is-header-btn', { ...pop, duration: 0.5 }, 0.35);
+    }
+    tl.to('.hero__card', { opacity: 1, scale: 1, duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 0.3)
+      .to('.hero .chip', { opacity: 1, x: 0, scale: 1, duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 0.35)
+      .to('[data-hero-cta]', { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.9);
+  });
+
+  /* ---------- Preloader (first view only) ---------- */
+  if (playPreloader) {
+    const pre = $('.preloader');
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      const returning = store.get('anfiskin_preloader_v1') === '1';
+      store.set('anfiskin_preloader_v1', '1');
+      // Kept short on purpose: ~2.6s first visit, ~0.5s for returning visitors.
+      const sp = returning ? 1 / 5 : 0.5;
+      const hash = location.hash;
+      scrollTo(0, 0);
+      document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
+
+      const imgs = $$('[data-pre-img]', pre);
+      let idx = 0;
+      const iv = setInterval(() => {
+        imgs.forEach((im, i) => (im.style.zIndex = i === idx ? 9 : 1));
+        idx = (idx + 1) % imgs.length;
+      }, 500 * sp);
+
+      const counter = $('[data-counter]', pre);
+      if (returning) {
+        counter.textContent = 'Synced';
+        gsap.fromTo(counter, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.2, delay: 0.1, ease: 'power2.out' });
+      } else {
+        const steps = [0, 17, 35, 58, 76, 89, 100];
+        const ct = gsap.timeline({ delay: 0.5 * sp });
+        const v = { n: 0 };
+        for (let i = 1; i < steps.length; i++) {
+          ct.fromTo(v, { n: steps[i - 1] }, {
+            n: steps[i], duration: (2.5 * sp) / 6, ease: 'power2.out',
+            onUpdate: () => (counter.textContent = Math.round(v.n)),
+          });
+        }
+      }
+
+      const kids = [...pre.children];
+      gsap.timeline({
+        onComplete: () => {
+          document.documentElement.classList.remove('is-loading');
+          pre.style.visibility = 'hidden';
+          clearInterval(iv);
+          playHeroIntro();
+          gsap.delayedCall(0.6, () => {
+            document.documentElement.style.overflow = document.body.style.overflow = '';
+            ScrollTrigger.refresh();
+            if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+          });
+        },
+      })
+        .set(kids, { visibility: 'visible' })
+        .fromTo(kids, { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', duration: 1 * sp, stagger: 0.05 * sp, ease: 'power2.out' })
+        .to(kids, { opacity: 0, filter: 'blur(20px)', duration: 1 * sp, delay: 2.5 * sp, stagger: 0.05 * sp, ease: 'power2.in' })
+        .to(pre, { opacity: 0, duration: 0.6 * sp, ease: 'power2.in' });
+    };
+    if (document.readyState === 'complete') start();
+    else {
+      addEventListener('load', start, { once: true });
+      disposers.push(() => removeEventListener('load', start));
+    }
+    const failsafe = setTimeout(start, 4000);
+    disposers.push(() => clearTimeout(failsafe));
+  } else {
+    hidePreloader();
+    if (!rm) playHeroIntro();
+    // Pins add height, so re-land on the requested section once they exist.
+    ScrollTrigger.refresh();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
 
   /* ---------- Philosophy column brightness ---------- */
   const win = $('.how__right');
   const phrases = $$('[data-crawl]');
-  let raf2;
   const bright = () => {
     const wr = win.getBoundingClientRect();
     const H = wr.height;
-    phrases.forEach((p) => {
-      const r = p.getBoundingClientRect();
-      const top = r.top - wr.top;
-      const bottom = top + r.height;
-      let o = 0.2;
-      if (bottom > 0 && top < H) {
-        const n = Math.min(1, Math.max(0, 1 - bottom / H));
-        const pr = Math.min(1, Math.max(0, n / (1 - 0.15)));
-        o = 0.2 + 0.8 * pr;
-      }
-      p.style.opacity = o;
-    });
-    raf2 = requestAnimationFrame(bright);
+    if (wr.bottom > 0 && wr.top < innerHeight) {
+      phrases.forEach((p) => {
+        const r = p.getBoundingClientRect();
+        const top = r.top - wr.top;
+        const bottom = top + r.height;
+        let o = 0.2;
+        if (bottom > 0 && top < H) {
+          const n = Math.min(1, Math.max(0, 1 - bottom / H));
+          o = 0.2 + 0.8 * Math.min(1, Math.max(0, n / (1 - 0.15)));
+        }
+        p.style.opacity = o;
+      });
+    }
+    raf[0] = requestAnimationFrame(bright);
   };
   if (win) bright();
-  cleanups.push(() => cancelAnimationFrame(raf2));
 
-  /* ---------- Ritual: pinned 3D stack ---------- */
-  if (!reduced) {
-    const slides = $$('.list__main__slide');
-    slides.forEach((slide, i) => {
-      if (i === slides.length - 1) return;
-      const wrap = $('.list__main__content__wrap', slide);
-      const card = $('.list__main__content', slide);
-      gsap.to(card, {
-        rotationZ: (Math.random() - 0.5) * 10,
-        scale: 0.7,
-        rotationX: 40,
-        ease: 'power1.in',
-        scrollTrigger: { pin: wrap, trigger: slide, start: 'top 0%', end: () => '+=' + innerHeight, scrub: true, invalidateOnRefresh: true },
-      });
-      gsap.to(card, {
-        autoAlpha: 0,
-        ease: 'power1.in',
-        scrollTrigger: { trigger: card, start: 'top -80%', end: () => '+=' + innerHeight * 0.5, scrub: true, invalidateOnRefresh: true },
-      });
-    });
-  }
-
-  // Fonts and lazy media change heights; keep triggers honest.
+  // Fonts and media can change heights; keep triggers honest.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 
-  return () => cleanups.forEach((c) => c());
+  return () => {
+    cancelAnimationFrame(raf[0]);
+    disposers.forEach((d) => d());
+    ctx.revert();
+  };
 }

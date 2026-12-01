@@ -20,6 +20,7 @@ npm run build    # production build in dist/
 8. **Four-step ritual**: pinned pastel slides that tip back in 3D as you scroll.
 9. **Personalised plan**: a three-question skin quiz that recommends a product.
 10. **Reviews**, **newsletter** and **footer**.
-11. **Cart drawer**: quantities, a free-shipping progress bar, an upsell and totals. The bag is saved in localStorage.
+11. **Product pages** at `/products/<id>`: an image gallery (swipeable on phones), quantity and add-to-bag, ingredient and how-to-use sections, "complete the ritual" suggestions, reviews and a sticky add-to-bag bar on mobile.
+12. **Cart drawer**: quantities, a free-shipping progress bar, an upsell and totals. The bag is saved in localStorage.
 
 All brand, product and press names are invented. Photos are cells cropped in the browser from generated image sheets (`src/sheets.js`, `src/components/Ph.jsx`). Reduced-motion preferences turn off the preloader, the scroll-pinned slides and the looping animations.

@@ -30,13 +30,13 @@ export function CartProvider({ children }) {
     t.current = setTimeout(() => setToast(''), 2400);
   }, []);
 
-  const add = useCallback((id, { openCart = false } = {}) => {
+  const add = useCallback((id, { openCart = false, qty = 1 } = {}) => {
     setLines((ls) => {
       const found = ls.find((l) => l.id === id);
-      return found ? ls.map((l) => (l.id === id ? { ...l, qty: l.qty + 1 } : l)) : [...ls, { id, qty: 1 }];
+      return found ? ls.map((l) => (l.id === id ? { ...l, qty: l.qty + qty } : l)) : [...ls, { id, qty }];
     });
     setBump((b) => b + 1);
-    notify(`${byId(id).name} added to your bag`);
+    notify(`${qty > 1 ? `${qty} × ` : ''}${byId(id).name} added to your bag`);
     if (openCart) setOpen(true);
   }, [notify]);
 

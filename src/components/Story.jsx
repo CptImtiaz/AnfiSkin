@@ -73,7 +73,7 @@ export function Community() {
     <section className="ai" id="community">
       <div style={{ marginTop: '-6.5rem', paddingTop: '6.5rem' }}>
         <div className="ai__top">
-          <a href="#shop" className="ai__spark" aria-label="Shop the collection">
+          <a href="/#shop" className="ai__spark" aria-label="Shop the collection">
             <Use id="spark" />
           </a>
           <div className="ai__tag dot-tag u-title-2">#AnfiGlow community</div>
@@ -93,7 +93,7 @@ export function Community() {
                     <b>Real glow, tagged by you</b>
                     <small>Lunelle Serum · 10 of 2,400 looks</small>
                   </div>
-                  <a href="#shop" className="d2__gen">✦ Shop the serum</a>
+                  <a href="/products/radiance-serum" className="d2__gen">✦ Shop the serum</a>
                 </div>
                 <div className="d2__grid">
                   {CELLS.map(([k, sel], i) => (

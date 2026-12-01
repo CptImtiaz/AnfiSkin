@@ -113,7 +113,7 @@ export function Plan() {
 }
 
 /* ---------- Reviews ---------- */
-const REVIEWS = [
+export const REVIEWS = [
   ['faces:1', 'Lena M.', 'Radiance dropper serum', 'My skin hasn’t looked this even in years. Three drops at night and I wake up glowing.'],
   ['faces:0', 'Hana K.', 'Velvet cleansing gel', 'Finally a cleanser that takes off sunscreen without leaving my face tight. Already on my second tube.'],
   ['faces:2', 'Amara O.', 'Cloud peptide cream', 'Rich but never greasy. My dry patches were gone by the end of the first week.'],
@@ -185,7 +185,7 @@ export function Footer() {
       </div>
       <div className="foot__cols">
         <div>
-          <a href="#hero" style={{ display: 'inline-flex', alignItems: 'center', gap: '.6rem', fontSize: '1.45rem', fontWeight: 500, letterSpacing: '-.04rem' }}>
+          <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '.6rem', fontSize: '1.45rem', fontWeight: 500, letterSpacing: '-.04rem' }}>
             <Use id="logo" className="foot__logo" />
             AnfiSkin
           </a>
@@ -194,9 +194,9 @@ export function Footer() {
           </p>
         </div>
         {[
-          ['Shop', [['Best sellers', '#shop'], ['Sets', '#shop'], ['Face', '#categories'], ['Body', '#categories']]],
+          ['Shop', [['Best sellers', '/#shop'], ['Sets', '/#shop'], ['Face', '/#categories'], ['Body', '/#categories']]],
           ['Help', [['Shipping', '#footer'], ['Returns', '#footer'], ['FAQ', '#footer'], ['Contact', '#footer']]],
-          ['Company', [['Our story', '#how'], ['Ingredients', '#how'], ['Reviews', '#reviews'], ['Journal', '#footer']]],
+          ['Company', [['Our story', '/#how'], ['Ingredients', '/#how'], ['Reviews', '/#reviews'], ['Journal', '#footer']]],
         ].map(([t, ls]) => (
           <div key={t}>
             <div className="u-small-text-1 u-fonts-50">{t}</div>
@@ -244,7 +244,7 @@ export function CartDrawer() {
           <div className="cart__empty">
             <span style={{ width: '2.5rem', display: 'inline-flex' }}><Bag /></span>
             <p>Your bag is empty, but your glow doesn’t have to be.</p>
-            <a href="#shop" className="pill" onClick={() => setOpen(false)}>Shop best sellers</a>
+            <a href="/#shop" className="pill" onClick={() => setOpen(false)}>Shop best sellers</a>
           </div>
         ) : (
           <>

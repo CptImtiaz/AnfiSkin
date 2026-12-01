@@ -1,5 +1,28 @@
+import { useEffect, useRef } from 'react';
 import useInView from '../hooks/useInView';
 import { CATEGORIES } from '../data';
+
+/** Loads its source only when near the viewport and pauses while off-screen. */
+function LazyVideo({ src, poster, className }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (!v.getAttribute('src')) v.src = src;
+          v.play().catch(() => {});
+        } else if (v.getAttribute('src')) {
+          v.pause();
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+  return <video ref={ref} poster={poster} preload="none" autoPlay loop muted playsInline aria-hidden="true" className={className} />;
+}
 
 export default function Categories() {
   const { ref, isVisible } = useInView(0.1);
@@ -18,12 +41,9 @@ export default function Categories() {
             className="group relative flex flex-col justify-between items-start p-6 sm:p-8 md:p-12 min-h-[400px] sm:min-h-[500px] md:min-h-[750px] overflow-hidden"
             style={{ transitionDelay: `${index * 150}ms` }}
           >
-            <video
+            <LazyVideo
               src={c.video}
-              autoPlay
-              loop
-              muted
-              playsInline
+              poster={c.poster}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors duration-500" />
@@ -34,9 +54,9 @@ export default function Categories() {
             >
               {c.name}
             </h2>
-            <button className="btn-primary relative z-10 mt-auto px-8 py-3 bg-white text-black rounded-full text-sm">
+            <a href="/#shop" className="btn-primary relative z-10 mt-auto px-8 py-3 bg-white text-black rounded-full text-sm no-underline">
               shop {c.name}
-            </button>
+            </a>
           </div>
         ))}
       </div>

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { PRODUCTS, SETS, eur } from '../data';
+import { PRODUCTS, SETS, eur, productUrl } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Bag, Check, Leaf, Refresh, Shield, Truck } from './Icons';
 
-function ProductCard({ p }) {
+export function ProductCard({ p }) {
   const { add } = useCart();
   const [done, setDone] = useState(false);
   const onAdd = () => {
@@ -19,15 +19,17 @@ function ProductCard({ p }) {
         <span>{p.sub}</span>
       </div>
       <div className="pcard__media">
-        <Ph img={p.img} className="main" alt={p.name} />
-        <Ph img={p.alt} className="alt" />
+        <a href={productUrl(p.id)} className="pcard__link" aria-label={`View ${p.name}`}>
+          <Ph img={p.img} className="main" alt={p.name} />
+          <Ph img={p.alt} className="alt" />
+        </a>
         {p.compare && <span className="pcard__badge">−{Math.round((1 - p.price / p.compare) * 100)}%</span>}
         <button className={`pcard__add ${done ? 'done' : ''}`} onClick={onAdd} aria-label={`Add ${p.name} to bag`}>
           {done ? <><span style={{ width: '.8rem', display: 'inline-flex' }}><Check /></span> Added</> : <><span style={{ width: '1rem', display: 'inline-flex' }}><Bag /></span> Add to bag<span className="price">&nbsp;· {eur(p.price)}</span></>}
         </button>
       </div>
       <div className="pcard__info">
-        <h3 className="pcard__name">{p.name}</h3>
+        <h3 className="pcard__name"><a href={productUrl(p.id)}>{p.name}</a></h3>
         <div className="pcard__meta">
           <span>{eur(p.price)}</span>
           {p.compare && <s>{eur(p.compare)}</s>}

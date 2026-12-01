@@ -29,7 +29,7 @@ export function Hero() {
     <section id="hero" className="hero">
       <div className="hero__wrap">
         <div className="cell">
-          <a href="#reviews" className="hero__rating" data-hero-text="">
+          <a href="/#reviews" className="hero__rating" data-hero-text="">
             <b>★</b> 4.9 average · 4,812 reviews
           </a>
         </div>
@@ -37,7 +37,7 @@ export function Hero() {
           © <span data-current-year>2026</span> AnfiSkin
         </div>
         <div className="cell end">
-          <a href="#shop" className="u-small-text-2" data-hero-text="">scroll down</a>
+          <a href="/#shop" className="u-small-text-2" data-hero-text="">scroll down</a>
         </div>
       </div>
 
@@ -45,7 +45,7 @@ export function Hero() {
         <div className="hero__slider__wrap">
           {[0, 1].map((r) => (
             <div className="hero__row" key={r}>
-              {CHIPS.map((c) => <a href="#shop" tabIndex={-1} className="chip" key={c}>{c}</a>)}
+              {CHIPS.map((c) => <a href="/#shop" tabIndex={-1} className="chip" key={c}>{c}</a>)}
             </div>
           ))}
           <div className="hero__fade top" />
@@ -73,10 +73,10 @@ export function Hero() {
             <span className="it">radiantly</span> rested.
           </h1>
           <div className="hero__cta" data-hero-cta>
-            <a href="#shop" className="pill" hover-stagger-wrap="" style={{ pointerEvents: 'auto' }}>
+            <a href="/#shop" className="pill" hover-stagger-wrap="" style={{ pointerEvents: 'auto' }}>
               <div className="u-btn" hover-stagger="">Shop best sellers</div>
             </a>
-            <a href="#plan" className="pill ghost" style={{ pointerEvents: 'auto' }}>Take the quiz</a>
+            <a href="/#plan" className="pill ghost" style={{ pointerEvents: 'auto' }}>Take the quiz</a>
           </div>
         </div>
       </div>
