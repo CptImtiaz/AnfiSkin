@@ -1,4 +1,4 @@
-import { byId, eur } from '../data';
+import { byId, tk } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Arrow, Check, Use } from './Icons';
@@ -82,7 +82,7 @@ export function Community() {
             <div className="ai__input">
               <Ph img="base:0" alt={hero.name} />
               <button className="st__cap" onClick={() => add(hero.id, { openCart: true })}>
-                <span>{hero.name} · {eur(hero.price)}</span><span>+</span>
+                <span>{hero.name} · {tk(hero.price)}</span><span>+</span>
               </button>
             </div>
             <div className="ai__arrow"><Arrow /></div>
@@ -165,7 +165,7 @@ export function Ritual() {
           A four-step <span className="it">ritual.</span>
         </h2>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '24rem' }}>
-          Ten minutes a day, four products that work together. Scroll through the routine, then add the full set for €118.
+          Ten minutes a day, four products that work together. Scroll through the routine, then add the full set for ৳3,650.
         </p>
       </div>
       <div className="list__wrap">
@@ -202,7 +202,7 @@ export function Ritual() {
                           )}
                           {prod && (
                             <button className="st__cap" onClick={() => add(prod.id, { openCart: true })}>
-                              <span>{prod.name} · {eur(prod.price)}</span>
+                              <span>{prod.name} · {tk(prod.price)}</span>
                               <span>Add +</span>
                             </button>
                           )}

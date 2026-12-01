@@ -120,7 +120,11 @@ export function initGlobal({ isHome }) {
     const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
     const pill = $('.header__main');
     // Collapsed, the card hides exactly behind the header pill.
-    const closed = () => ({ width: pill.offsetWidth, height: pill.offsetHeight, y: mq('(max-width: 767px)') ? '.45rem' : '.75rem', padding: 0 });
+    // Line the card up exactly with the pill (measured, so it holds at every root size).
+    const closed = () => {
+      const top = pill.getBoundingClientRect().top - parseFloat(getComputedStyle($('.menu')).paddingTop) - (gsap.getProperty(pill, 'y') || 0);
+      return { width: pill.offsetWidth, height: pill.offsetHeight, y: top, padding: 0 };
+    };
     const opened = () => (mq('(max-width: 991px)')
       ? { width: '16.2rem', height: '39rem', padding: '5rem 1rem 1rem 1rem' }
       : { width: '18rem', height: '39rem', padding: '6.25rem 1.25rem 2.5rem 1.25rem' });

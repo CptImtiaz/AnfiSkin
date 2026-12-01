@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { CartProvider } from './cart';
 import { Router, matchProduct, useRouter } from './router';
+import { AuthProvider } from './auth';
 import { Sprite } from './components/Icons';
 import Header from './components/Header';
 import { Hero, Preloader } from './components/Top';
@@ -9,10 +10,12 @@ import Categories from './components/Categories';
 import { Community, How, Ritual } from './components/Story';
 import { CartDrawer, Footer, Plan, Reviews, Toast } from './components/Bottom';
 import ProductPage from './components/ProductPage';
+import Checkout from './components/Checkout';
+import { AccountPage, AdminPage } from './components/Account';
 import { initGlobal, initHome } from './motion';
 
 const HOME_TITLE = 'AnfiSkin — Skincare for a Radiant Ritual';
-const HOME_DESC = 'AnfiSkin makes clean, dermatologist-formulated serums, cleansers and creams for luminous skin. Free shipping over €60 and a 30-day glow guarantee.';
+const HOME_DESC = 'AnfiSkin makes clean, dermatologist-formulated serums, cleansers and creams for luminous skin. Cash on delivery across Bangladesh, free delivery over ৳3,000.';
 
 function Home() {
   useEffect(() => {
@@ -38,9 +41,10 @@ function Home() {
 function Pages() {
   const { path } = useRouter();
   const productId = matchProduct(path);
+  const route = productId ? 'product' : { '/checkout': 'checkout', '/account': 'account', '/admin': 'admin' }[path.replace(/\/$/, '') || '/'] || 'home';
 
   useEffect(() => {
-    initGlobal({ isHome: !productId });
+    initGlobal({ isHome: route === 'home' });
     // Global chrome is set up once; route changes are handled by the pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -50,9 +54,13 @@ function Pages() {
       <Sprite />
       <Preloader />
       <Header />
-      <main className="page" key={productId || 'home'}>
-        {productId ? <ProductPage id={productId} /> : <Home />}
-        <Footer />
+      <main className="page" key={productId || route}>
+        {route === 'product' && <ProductPage id={productId} />}
+        {route === 'checkout' && <Checkout />}
+        {route === 'account' && <AccountPage />}
+        {route === 'admin' && <AdminPage />}
+        {route === 'home' && <Home />}
+        {route !== 'admin' && <Footer />}
       </main>
       <CartDrawer />
       <Toast />
@@ -62,10 +70,12 @@ function Pages() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <Router>
-        <Pages />
-      </Router>
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <Router>
+          <Pages />
+        </Router>
+      </CartProvider>
+    </AuthProvider>
   );
 }

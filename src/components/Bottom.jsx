@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ALL, byId, eur, FREE_SHIPPING } from '../data';
+import { ALL, byId, tk, FREE_SHIPPING, DELIVERY } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Bag, Chat, Close, Doctor, Leaf, Truck, Use } from './Icons';
@@ -55,7 +55,7 @@ function Quiz({ onClose }) {
               <Ph img={result.img} />
               <div>
                 <b style={{ fontWeight: 500 }}>{result.name}</b>
-                <div className="u-fonts-64" style={{ fontSize: '.85rem', marginTop: '.2rem' }}>{result.sub} · {eur(result.price)}</div>
+                <div className="u-fonts-64" style={{ fontSize: '.85rem', marginTop: '.2rem' }}>{result.sub} · {tk(result.price)}</div>
               </div>
             </div>
             <div className="plan__btns">
@@ -215,9 +215,9 @@ export function Footer() {
 
 /* ---------- Cart drawer ---------- */
 export function CartDrawer() {
-  const { lines, count, subtotal, setQty, open, setOpen, add, notify } = useCart();
+  const { lines, count, subtotal, setQty, open, setOpen, add } = useCart();
   const left = Math.max(0, FREE_SHIPPING - subtotal);
-  const upsell = ALL.find((p) => !lines.some((l) => l.id === p.id) && p.price <= 54);
+  const upsell = ALL.find((p) => !lines.some((l) => l.id === p.id) && p.price <= 1650);
 
   useEffect(() => {
     if (!open) return;
@@ -236,7 +236,7 @@ export function CartDrawer() {
         </div>
         {lines.length > 0 && (
           <div className="cart__ship">
-            {left > 0 ? <>You’re <b>{eur(left)}</b> away from free shipping</> : <>You’ve unlocked <b>free shipping</b> ✦</>}
+            {left > 0 ? <>You’re <b>{tk(left)}</b> away from free delivery</> : <>You’ve unlocked <b>free delivery</b> ✦</>}
             <div className="quiz__bar"><i style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING) * 100)}%` }} /></div>
           </div>
         )}
@@ -256,7 +256,7 @@ export function CartDrawer() {
                     <Ph img={p.img} />
                     <div className="cart__item__body">
                       <div>
-                        <div className="cart__item__top"><span>{p.name}</span><span>{eur(p.price * qty)}</span></div>
+                        <div className="cart__item__top"><span>{p.name}</span><span>{tk(p.price * qty)}</span></div>
                         <small>{p.size} · {p.sub}</small>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -279,17 +279,17 @@ export function CartDrawer() {
                   <Ph img={upsell.img} />
                   <div className="cart__item__body" style={{ justifyContent: 'center' }}>
                     <div className="cart__item__top"><span>{upsell.name}</span></div>
-                    <small>{eur(upsell.price)}</small>
+                    <small>{tk(upsell.price)}</small>
                   </div>
                   <button className="round" onClick={() => add(upsell.id)} aria-label={`Add ${upsell.name}`}>+</button>
                 </div>
               </div>
             )}
             <div className="cart__foot">
-              <div className="cart__row"><span className="u-fonts-64">Subtotal</span><span>{eur(subtotal)}</span></div>
-              <div className="cart__row"><span className="u-fonts-64">Shipping</span><span>{left > 0 ? eur(4.9) : 'Free'}</span></div>
-              <div className="cart__row total"><span>Total</span><span>{eur(subtotal + (left > 0 ? 4.9 : 0))}</span></div>
-              <button className="pill" style={{ width: '100%' }} onClick={() => notify('Checkout is a demo in this preview.')}>Checkout</button>
+              <div className="cart__row"><span className="u-fonts-64">Subtotal</span><span>{tk(subtotal)}</span></div>
+              <div className="cart__row"><span className="u-fonts-64">Delivery</span><span>{left > 0 ? `${tk(DELIVERY.inside)} Dhaka · ${tk(DELIVERY.outside)} outside` : 'Free'}</span></div>
+              <div className="cart__row total"><span>Subtotal</span><span>{tk(subtotal)}</span></div>
+              <a href="/checkout" className="pill" style={{ width: '100%' }} onClick={() => setOpen(false)}>Checkout · Cash on delivery</a>
             </div>
           </>
         )}

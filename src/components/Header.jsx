@@ -42,7 +42,7 @@ export default function Header() {
         </div>
 
         <div className="header__right">
-          <a href="#account" className="round is-header-btn acct" aria-label="Your account">
+          <a href="/account" className="round is-header-btn acct" aria-label="Your account">
             <User />
           </a>
           <button className="round is-header-btn" aria-label={`Open bag, ${count} item${count === 1 ? '' : 's'}`} onClick={() => setOpen(true)}>
@@ -70,6 +70,7 @@ export default function Header() {
             <div className="menu__item is-lined">
               <div className="u-small-text-1 u-fonts-50">Help</div>
               <div className="menu__links">
+                <a href="/account" className="u-title-2" hover-stagger="">My account &amp; orders</a>
                 <a href="/#reviews" className="u-title-2" hover-stagger="">Reviews</a>
                 <a href="#footer" className="u-title-2" hover-stagger="">Shipping &amp; returns</a>
                 <a href="#footer" className="u-title-2" hover-stagger="">Contact us</a>

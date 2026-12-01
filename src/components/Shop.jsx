@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PRODUCTS, SETS, eur, productUrl } from '../data';
+import { PRODUCTS, SETS, tk, productUrl } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Bag, Check, Leaf, Refresh, Shield, Truck } from './Icons';
@@ -25,14 +25,14 @@ export function ProductCard({ p }) {
         </a>
         {p.compare && <span className="pcard__badge">−{Math.round((1 - p.price / p.compare) * 100)}%</span>}
         <button className={`pcard__add ${done ? 'done' : ''}`} onClick={onAdd} aria-label={`Add ${p.name} to bag`}>
-          {done ? <><span style={{ width: '.8rem', display: 'inline-flex' }}><Check /></span> Added</> : <><span style={{ width: '1rem', display: 'inline-flex' }}><Bag /></span> Add to bag<span className="price">&nbsp;· {eur(p.price)}</span></>}
+          {done ? <><span style={{ width: '.8rem', display: 'inline-flex' }}><Check /></span> Added</> : <><span style={{ width: '1rem', display: 'inline-flex' }}><Bag /></span> Add to bag<span className="price">&nbsp;· {tk(p.price)}</span></>}
         </button>
       </div>
       <div className="pcard__info">
         <h3 className="pcard__name"><a href={productUrl(p.id)}>{p.name}</a></h3>
         <div className="pcard__meta">
-          <span>{eur(p.price)}</span>
-          {p.compare && <s>{eur(p.compare)}</s>}
+          <span>{tk(p.price)}</span>
+          {p.compare && <s>{tk(p.compare)}</s>}
           <span aria-hidden="true">·</span>
           <span>{p.size}</span>
         </div>
@@ -63,8 +63,8 @@ export default function Shop() {
         {items.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
       <div className="perks">
-        <div className="perk"><Truck /> Free shipping over €60</div>
-        <div className="perk"><Refresh /> 30-day glow guarantee</div>
+        <div className="perk"><Truck /> Free delivery over ৳3,000</div>
+        <div className="perk"><Refresh /> Cash on delivery</div>
         <div className="perk"><Leaf /> Vegan &amp; cruelty-free</div>
         <div className="perk"><Shield /> Dermatologist tested</div>
       </div>

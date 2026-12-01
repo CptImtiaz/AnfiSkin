@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ALL, PRODUCTS, SETS, byId, eur, FREE_SHIPPING } from '../data';
+import { ALL, PRODUCTS, SETS, byId, tk, FREE_SHIPPING, DELIVERY } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { ProductCard } from './Shop';
@@ -74,7 +74,7 @@ export default function ProductPage({ id }) {
 
   useEffect(() => {
     setQty(1);
-    if (p) setMeta(`${p.name} — AnfiSkin`, `${p.short} ${eur(p.price)}, free shipping over €${FREE_SHIPPING}.`);
+    if (p) setMeta(`${p.name} — AnfiSkin`, `${p.short} ${tk(p.price)}, free delivery over ${tk(FREE_SHIPPING)}. Cash on delivery across Bangladesh.`);
     else setMeta('Product not found — AnfiSkin', 'This product could not be found.');
   }, [p]);
 
@@ -130,8 +130,8 @@ export default function ProductPage({ id }) {
               {p.rating} · {p.reviews.toLocaleString('en')} reviews
             </a>
             <div className="pdp__price">
-              <b>{eur(p.price)}</b>
-              {p.compare && <s>{eur(p.compare)}</s>}
+              <b>{tk(p.price)}</b>
+              {p.compare && <s>{tk(p.compare)}</s>}
               <span className="u-fonts-50">{p.size}</span>
             </div>
             <p className="pdp__short">{p.short}</p>
@@ -147,16 +147,16 @@ export default function ProductPage({ id }) {
                 <button onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="Increase quantity">+</button>
               </div>
               <button className={`pill pdp__add ${added ? 'done' : ''}`} onClick={addToBag}>
-                {added ? <><Check /> Added to bag</> : <><Bag /> Add to bag · {eur(p.price * qty)}</>}
+                {added ? <><Check /> Added to bag</> : <><Bag /> Add to bag · {tk(p.price * qty)}</>}
               </button>
             </div>
             <div className="pdp__ship u-small-text-1 u-fonts-64">
-              {left > 0 ? <>Add {eur(left)} more for free shipping.</> : <>Your order ships free.</>} Dispatched within 1–2 working days.
+              {left > 0 ? <>Add {tk(left)} more for free delivery.</> : <>Your order ships free.</>} Cash on delivery, dispatched within 1–2 days.
             </div>
 
             <ul className="pdp__perks">
-              <li><Truck /> Free shipping over €{FREE_SHIPPING}</li>
-              <li><Refresh /> 30-day glow guarantee</li>
+              <li><Truck /> Free delivery over {tk(FREE_SHIPPING)}</li>
+              <li><Refresh /> Cash on delivery</li>
               <li><Leaf /> Vegan &amp; cruelty-free</li>
             </ul>
 
@@ -176,8 +176,9 @@ export default function ProductPage({ id }) {
               </Accordion>
               <Accordion title="Shipping & returns">
                 <p>
-                  Free standard shipping on orders over €{FREE_SHIPPING}, otherwise €4,90. Orders ship within 1–2 working days.
-                  Not glowing? Return it within 30 days, even opened, for a full refund.
+                  Cash on delivery across Bangladesh. Delivery is {tk(DELIVERY.inside)} inside Dhaka city (1–2 days) and{' '}
+                  {tk(DELIVERY.outside)} elsewhere (2–4 days), free on orders over {tk(FREE_SHIPPING)}. Check your parcel when it
+                  arrives. Not glowing? Return it within 7 days for an exchange or refund.
                 </p>
               </Accordion>
             </div>
@@ -231,7 +232,7 @@ export default function ProductPage({ id }) {
         <Ph img={p.img} sizes="3rem" />
         <div className="pdp__bar__txt">
           <b>{p.name}</b>
-          <small>{eur(p.price)}</small>
+          <small>{tk(p.price)}</small>
         </div>
         <button className="pill" onClick={addToBag} tabIndex={showBar ? 0 : -1}>Add to bag</button>
       </div>

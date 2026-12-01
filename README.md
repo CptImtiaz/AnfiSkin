@@ -21,6 +21,11 @@ npm run build    # production build in dist/
 9. **Personalised plan**: a three-question skin quiz that recommends a product.
 10. **Reviews**, **newsletter** and **footer**.
 11. **Product pages** at `/products/<id>`: an image gallery (swipeable on phones), quantity and add-to-bag, ingredient and how-to-use sections, "complete the ritual" suggestions, reviews and a sticky add-to-bag bar on mobile.
-12. **Cart drawer**: quantities, a free-shipping progress bar, an upsell and totals. The bag is saved in localStorage.
+12. **Cart drawer**: quantities, a free-delivery progress bar, an upsell and a link to checkout. The bag is saved in localStorage.
+13. **Checkout** (`/checkout`): sign in with Google or an emailed link, then enter delivery details (division, district, area, address) and choose inside or outside Dhaka delivery. Payment is **cash on delivery** only. Delivery details are remembered for next time.
+14. **My account** (`/account`): the customer's orders and their status.
+15. **Orders admin** (`/admin`): for emails listed in `ADMIN_EMAILS`. Shows new orders, cash to collect, and lets you change each order's status (pending → confirmed → shipped → delivered, or cancelled).
+
+Prices are in Bangladeshi taka. Delivery is ৳70 inside Dhaka and ৳130 outside, free over ৳3,000 (set in `src/data.js`).
 
 All brand, product and press names are invented. Photos are cells cropped in the browser from generated image sheets (`src/sheets.js`, `src/components/Ph.jsx`). Reduced-motion preferences turn off the preloader, the scroll-pinned slides and the looping animations.

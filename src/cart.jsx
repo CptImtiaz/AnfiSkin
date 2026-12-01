@@ -44,11 +44,13 @@ export function CartProvider({ children }) {
     setLines((ls) => (qty <= 0 ? ls.filter((l) => l.id !== id) : ls.map((l) => (l.id === id ? { ...l, qty } : l))));
   }, []);
 
+  const clear = useCallback(() => setLines([]), []);
+
   const value = useMemo(() => {
     const count = lines.reduce((n, l) => n + l.qty, 0);
     const subtotal = lines.reduce((n, l) => n + l.qty * byId(l.id).price, 0);
-    return { lines, count, subtotal, add, setQty, open, setOpen, toast, notify, bump };
-  }, [lines, add, setQty, open, toast, notify, bump]);
+    return { lines, count, subtotal, add, setQty, clear, open, setOpen, toast, notify, bump };
+  }, [lines, add, setQty, clear, open, toast, notify, bump]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }
