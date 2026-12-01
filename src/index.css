@@ -800,3 +800,14 @@ button.st__cap:hover { background: #2c14338a; }
   .auth-card { padding: 1.5rem; }
   .account__who { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Legal pages ---------- */
+.legal { padding: 8rem 2rem 5rem; max-width: 52rem; display: flex; flex-direction: column; gap: 1rem; }
+.legal .sec__title { margin-bottom: 1rem; }
+.legal__body { display: flex; flex-direction: column; gap: 1rem; font-size: 1.05rem; line-height: 1.6; color: var(--fonts-64); }
+.legal__body h2 { margin-top: 1.25rem; font-size: 1.4rem; font-weight: 500; letter-spacing: -.03rem; color: var(--fonts-100); }
+.legal__body ul { list-style: disc; padding-left: 1.25rem; display: flex; flex-direction: column; gap: .5rem; }
+.legal__body li::marker { color: var(--accent); }
+.legal__body b { color: var(--fonts-100); font-weight: 500; }
+.legal__body a, .foot__legal a { color: var(--fonts-100); text-underline-offset: .2em; }
+@media screen and (max-width: 767px) { .legal { padding: 5.5rem 1rem 3rem; } .legal__body { font-size: .95rem; } }

@@ -92,3 +92,7 @@ export const FREE_SHIPPING = 3000;
 export const DELIVERY = { inside: 70, outside: 130 };
 export const deliveryFee = (zone, subtotal) => (subtotal >= FREE_SHIPPING ? 0 : DELIVERY[zone] ?? DELIVERY.outside);
 export const tk = (n) => `৳${Math.round(n).toLocaleString('en-IN')}`;
+
+// Shown publicly on the Privacy and Terms pages. Change to a dedicated support address any time.
+export const CONTACT_EMAIL = 'ahmedimtiaz44914@gmail.com';
+export const POLICY_DATE = '1 December 2026';

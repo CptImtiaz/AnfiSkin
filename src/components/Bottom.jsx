@@ -195,7 +195,7 @@ export function Footer() {
         </div>
         {[
           ['Shop', [['Best sellers', '/#shop'], ['Sets', '/#shop'], ['Face', '/#categories'], ['Body', '/#categories']]],
-          ['Help', [['Shipping', '#footer'], ['Returns', '#footer'], ['FAQ', '#footer'], ['Contact', '#footer']]],
+          ['Help', [['Delivery', '/terms'], ['Returns', '/terms'], ['Privacy', '/privacy'], ['My account', '/account']]],
           ['Company', [['Our story', '/#how'], ['Ingredients', '/#how'], ['Reviews', '/#reviews'], ['Journal', '#footer']]],
         ].map(([t, ls]) => (
           <div key={t}>
@@ -207,7 +207,7 @@ export function Footer() {
       <div className="foot__big" aria-hidden="true">anfi<span className="it">skin</span></div>
       <div className="foot__legal u-small-text-1 u-fonts-50">
         <span>© <span data-current-year>2026</span> AnfiSkin. All rights reserved.</span>
-        <span>Privacy · Terms · Cookies</span>
+        <span><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></span>
       </div>
     </footer>
   );
