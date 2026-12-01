@@ -108,7 +108,7 @@ export function AccountPage() {
           {orders.length === 0 ? (
             <div className="account__empty">
               <p className="u-fonts-64">No orders yet.</p>
-              <a href="/shop" className="pill">Shop all products</a>
+              <a href="/#shop" className="pill">Shop best sellers</a>
             </div>
           ) : (
             <>

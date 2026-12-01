@@ -40,7 +40,7 @@ export const PRODUCTS = [
 
 export const SETS = [
   {
-    id: 'glow-ritual', cat: 'Sets', concerns: ['glow', 'dryness', 'pores'], name: 'Full glow ritual set', label: 'Signature set', sub: 'Serum · gel · cream', price: 3650, compare: 4050, size: '3 pieces', rating: 4.9, reviews: 488,
+    id: 'glow-ritual', cat: 'Sets', concerns: ['glow', 'dryness', 'pores'], name: 'Full glow ritual set', label: 'Bestseller set', sub: 'Serum · gel · cream', price: 3650, compare: 4050, size: '3 pieces', rating: 4.9, reviews: 488,
     img: 'prod:0', alt: 'ringa:0', gallery: ['prod:0', 'ringa:0', 'base:0', 'base:1', 'base:4'],
     short: 'Our three main products in one box: cleanser, serum and cream.',
     desc: 'Everything you need for a full morning and night routine, in full sizes. It costs ৳400 less than buying the three separately and comes in a gift box.',

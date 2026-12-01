@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PRODUCTS, tk, productUrl } from '../data';
+import { PRODUCTS, SETS, tk, productUrl } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Bag, Check, Leaf, Refresh, Shield, Truck } from './Icons';
@@ -46,18 +46,21 @@ export function ProductCard({ p }) {
 }
 
 export default function Shop() {
+  const [tab, setTab] = useState('best');
+  const items = tab === 'best' ? PRODUCTS : SETS;
   return (
     <section id="shop" className="sec">
       <div className="sec__head">
-        <h2 className="tabs">
-          <span className="tabs__title">all <span className="it">products</span></span>
-        </h2>
+        <div className="tabs" role="tablist" aria-label="Shop collections">
+          <button role="tab" aria-selected={tab === 'best'} onClick={() => setTab('best')}>best sellers</button>
+          <button role="tab" aria-selected={tab === 'sets'} onClick={() => setTab('sets')}>sets</button>
+        </div>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '22rem' }}>
           Four formulas that work on their own and even better together. Light enough for Dhaka summers, gentle enough for every day.
         </p>
       </div>
-      <div className="shop-grid">
-        {PRODUCTS.map((p) => <ProductCard key={p.id} p={p} />)}
+      <div className="shop-grid swap" key={tab} role="tabpanel">
+        {items.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
       <div className="shop-more">
         <a href="/shop" className="pill ghost">View all products →</a>

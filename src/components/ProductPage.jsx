@@ -114,7 +114,7 @@ export default function ProductPage({ id }) {
         <nav className="pdp__crumbs u-small-text-1" aria-label="Breadcrumb">
           <a href="/">Home</a>
           <span aria-hidden="true">/</span>
-          <a href={isSet ? '/shop?category=Sets' : '/shop'}>{isSet ? 'Sets' : 'All products'}</a>
+          <a href="/#shop">{isSet ? 'Sets' : 'Best sellers'}</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{p.name}</span>
         </nav>
