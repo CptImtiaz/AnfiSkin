@@ -213,13 +213,17 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .hero__fade.top { top: 0; background: linear-gradient(180deg, var(--mainbg), var(--mainbg-gradient)); }
 .hero__fade.bottom { bottom: 0; background: linear-gradient(180deg, var(--mainbg-gradient), var(--mainbg)); }
 .hero__carousel__wrap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-top: 2.5rem; }
-.hero__carousel__in { position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
+.hero__carousel__in { will-change: transform; position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
 .hero__carousel__deg { position: absolute; }
 .hero__card {
   position: relative; top: calc(var(--R) * -1); width: calc(var(--R) * .37); height: calc(var(--R) * .44);
   border-radius: calc(var(--R) * .12); background: var(--lines); overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
-.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; }
+.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; will-change: transform; }
+/* Each card is its own GPU layer, so the turning ring never repaints the rest of the page. */
+.hero__card { transform: translateZ(0); }
+/* Headline words waiting for their scroll flash. */
+.flash-pending .flash-word { opacity: 0; }
 .hero__center { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-top: 2.5rem; }
 .hero__title { pointer-events: auto; font-size: calc(var(--R) * .172); line-height: .98; font-weight: 400; letter-spacing: -.04em; text-align: center; color: var(--fonts-100); }
 .hero__title .it { font-size: 1.08em; letter-spacing: -.02em; }

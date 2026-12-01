@@ -201,11 +201,14 @@ export function initGlobal({ isHome }) {
   /* ---------- Scroll % + header backdrop ---------- */
   const progress = $('#progress');
   const header = $('.header');
+  let lastPct = '', lastScrolled = null;
   const tick = () => {
-    header.classList.toggle('is-scrolled', scrollY > 40);
+    const scrolled = scrollY > 40;
+    if (scrolled !== lastScrolled) header.classList.toggle('is-scrolled', (lastScrolled = scrolled));
     const m = document.documentElement.scrollHeight - innerHeight;
     const v = m <= 0 ? 0 : Math.min(100, Math.max(0, (scrollY / m) * 100));
-    progress.textContent = `${Math.round(v)}%`;
+    const pct = `${Math.round(v)}%`;
+    if (pct !== lastPct) progress.textContent = lastPct = pct;
     requestAnimationFrame(tick);
   };
   tick();
@@ -243,26 +246,34 @@ export function initHome() {
       gsap.to('.hero__card .ph', { rotate: '-=360', duration: 32, ease: 'none', repeat: -1 });
     }
 
+  });
+
+  // Effects for sections further down are set up once the browser is idle, so the opening
+  // hero animation never competes with them.
+  const setupBelowFold = () => {
+    if (disposed) return;
+    ctx.add(() => {
     /* ---------- Scroll word flashes ---------- */
     $$('[data-flash], [data-flash-stb]', $('.page')).forEach((el) => {
       const words = splitWords(el, 'flash-word');
       if (rm) return;
       const ink = el.hasAttribute('data-flash-stb') ? 'var(--ink)' : 'var(--fonts-100)';
-      gsap.set(words, { opacity: 0, color: flashColors()[0] });
+      el.classList.add('flash-pending');
       ScrollTrigger.create({
         trigger: el,
         start: 'top 90%',
         once: true,
         onEnter: () => {
           const [fa, fb] = flashColors();
-          gsap.to(words, {
+          el.classList.remove('flash-pending');
+          gsap.fromTo(words, { opacity: 0, color: fa }, {
             keyframes: [
               { opacity: 1, color: fa, duration: 0.2, ease: 'power2.out' },
               { color: fb, duration: 0.05 },
               { color: ink, duration: 0.1 },
             ],
             stagger: 0.1,
-            onComplete: () => gsap.set(words, { clearProps: 'color' }),
+            onComplete: () => gsap.set(words, { clearProps: 'color,opacity' }),
           });
         },
       });
@@ -289,9 +300,15 @@ export function initHome() {
         });
       });
     }
-  });
-
-  hoverStagger($('.page'));
+    });
+    hoverStagger($('.page'));
+    ScrollTrigger.refresh();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  };
+  let disposed = false;
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const idleId = idle(setupBelowFold, { timeout: 1500 });
+  disposers.push(() => { disposed = true; (window.cancelIdleCallback || clearTimeout)(idleId); });
 
   /* ---------- Hero intro ---------- */
   const playHeroIntro = () => ctx.add(() => {
@@ -396,27 +413,57 @@ export function initHome() {
   }
 
   /* ---------- Philosophy column brightness ---------- */
+  // Runs only while the section is on screen. Positions are measured once (and on resize),
+  // then derived from the CSS animation's clock, so no layout is forced while the hero animates.
   const win = $('.how__right');
-  const phrases = $$('[data-crawl]');
-  const bright = () => {
-    const wr = win.getBoundingClientRect();
-    const H = wr.height;
-    if (wr.bottom > 0 && wr.top < innerHeight) {
-      phrases.forEach((p) => {
-        const r = p.getBoundingClientRect();
-        const top = r.top - wr.top;
-        const bottom = top + r.height;
-        let o = 0.2;
-        if (bottom > 0 && top < H) {
-          const n = Math.min(1, Math.max(0, 1 - bottom / H));
-          o = 0.2 + 0.8 * Math.min(1, Math.max(0, n / (1 - 0.15)));
-        }
-        p.style.opacity = o;
+  const cols = $$('.how__col');
+  let geo = null;
+  let visible = false;
+  const measure = () => {
+    if (!win || !cols.length) return;
+    const colH = cols[0].offsetHeight;
+    const items = [];
+    cols.forEach((col, ci) => {
+      $$('.how__item', col).forEach((item) => {
+        items.push({ el: $('[data-crawl]', item), top: ci * colH + item.offsetTop, h: item.offsetHeight, last: -1 });
       });
+    });
+    geo = { H: win.clientHeight, colH, items };
+  };
+  const bright = () => {
+    if (!visible || !geo) return;
+    const anim = cols[0].getAnimations ? cols[0].getAnimations()[0] : null;
+    const dur = 24000;
+    const t = anim && anim.currentTime != null ? (anim.currentTime % dur) / dur : 0;
+    const shift = -t * geo.colH;
+    for (const it of geo.items) {
+      const top = it.top + shift;
+      const bottom = top + it.h;
+      let o = 0.2;
+      if (bottom > 0 && top < geo.H) {
+        const n = Math.min(1, Math.max(0, 1 - bottom / geo.H));
+        o = 0.2 + 0.8 * Math.min(1, Math.max(0, n / (1 - 0.15)));
+      }
+      o = Math.round(o * 100) / 100;
+      if (o !== it.last) it.el.style.opacity = it.last = o;
     }
     raf[0] = requestAnimationFrame(bright);
   };
-  if (win) bright();
+  if (win) {
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) {
+        measure();
+        cancelAnimationFrame(raf[0]);
+        raf[0] = requestAnimationFrame(bright);
+      }
+    });
+    io.observe(win);
+    const onResize = () => visible && measure();
+    addEventListener('resize', onResize);
+    disposers.push(() => io.disconnect());
+    disposers.push(() => window.removeEventListener('resize', onResize));
+  }
 
   // Fonts and media can change heights; keep triggers honest.
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
