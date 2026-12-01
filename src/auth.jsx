@@ -21,6 +21,16 @@ const AuthCtx = createContext(null);
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(configured);
+  // Which sign-in methods are switched on in Supabase (so we never show a button that errors).
+  const [providers, setProviders] = useState({ google: false, email: true });
+
+  useEffect(() => {
+    if (!configured) return;
+    fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => s?.external && setProviders({ google: !!s.external.google, email: s.external.email !== false }))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!configured) return;
@@ -78,6 +88,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       configured,
+      providers,
       loading,
       session,
       user: session?.user ?? null,
@@ -87,7 +98,7 @@ export function AuthProvider({ children }) {
       api,
       saveProfile: async (data) => (await getClient()).auth.updateUser({ data }),
     }),
-    [loading, session, signInWithGoogle, signInWithEmail, signOut, api]
+    [providers, loading, session, signInWithGoogle, signInWithEmail, signOut, api]
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

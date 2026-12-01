@@ -24,7 +24,7 @@ const Google = () => (
 
 /** Google or emailed sign-in link. `next` is where the customer lands after signing in. */
 export function SignIn({ next, title = 'Sign in to continue', intro }) {
-  const { configured, signInWithGoogle, signInWithEmail } = useAuth();
+  const { configured, providers, signInWithGoogle, signInWithEmail } = useAuth();
   const [email, setEmail] = useState('');
   const [state, setState] = useState({ busy: false, sent: false, error: '' });
 
@@ -67,10 +67,14 @@ export function SignIn({ next, title = 'Sign in to continue', intro }) {
         </div>
       ) : (
         <>
-          <button className="pill ghost auth-google" onClick={google} disabled={state.busy}>
-            <Google /> Continue with Google
-          </button>
-          <div className="auth-or"><span>or</span></div>
+          {providers.google && (
+            <>
+              <button className="pill ghost auth-google" onClick={google} disabled={state.busy}>
+                <Google /> Continue with Google
+              </button>
+              <div className="auth-or"><span>or</span></div>
+            </>
+          )}
           <form onSubmit={emailLink} className="auth-email">
             <label htmlFor="auth-email" className="field__label">Email</label>
             <input id="auth-email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
