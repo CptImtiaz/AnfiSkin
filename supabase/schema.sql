@@ -21,5 +21,9 @@ create index if not exists orders_user_id_idx on public.orders (user_id, created
 create index if not exists orders_status_idx on public.orders (status, created_at desc);
 
 -- Row Level Security on, with no policies: the browser can never read or write
--- orders directly. Only the site's server functions (service-role key) can.
+-- orders directly. Only the site's server functions (secret / service-role key) can.
 alter table public.orders enable row level security;
+
+-- Newer Supabase projects don't grant table access by default; give it to the server role only.
+revoke all on public.orders from anon, authenticated;
+grant select, insert, update on public.orders to service_role;
