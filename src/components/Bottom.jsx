@@ -194,7 +194,7 @@ export function Footer() {
           </p>
         </div>
         {[
-          ['Shop', [['Best sellers', '/#shop'], ['Sets', '/#shop'], ['Face', '/#categories'], ['Body', '/#categories']]],
+          ['Shop', [['All products', '/shop'], ['Serums', '/shop?category=Serums'], ['Moisturisers', '/shop?category=Moisturisers'], ['Sets', '/shop?category=Sets']]],
           ['Help', [['Delivery', '/terms'], ['Returns', '/terms'], ['Privacy', '/privacy'], ['My account', '/account']]],
           ['Company', [['Our story', '/#how'], ['Ingredients', '/#how'], ['Reviews', '/#reviews'], ['Journal', '#footer']]],
         ].map(([t, ls]) => (

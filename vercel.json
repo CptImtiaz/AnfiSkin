@@ -8,7 +8,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(checkout|account|privacy|terms)",
+      "source": "/(shop|checkout|account|privacy|terms)",
       "destination": "/index.html"
     }
   ],
