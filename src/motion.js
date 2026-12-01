@@ -235,16 +235,7 @@ export function initHome() {
       if (playPreloader) gsap.set(['.header__logo a', '.header__main', '.menu__wrap-main', '.is-header-btn'], { opacity: 0, y: 24, scale: 0.9 });
     }
 
-    /* ---------- Ring ---------- */
-    $$('.hero__carousel__deg').forEach((h) => {
-      const d = +h.dataset.deg;
-      gsap.set(h, { rotate: d });
-      gsap.set($('.ph', h), { rotate: -d });
-    });
-    if (!rm) {
-      gsap.to('.hero__carousel__in', { rotate: 360, duration: 32, ease: 'none', repeat: -1 });
-      gsap.to('.hero__card .ph', { rotate: '-=360', duration: 32, ease: 'none', repeat: -1 });
-    }
+    /* Ring rotation is pure CSS (see .hero__carousel__in in index.css). */
 
   });
 
@@ -280,7 +271,7 @@ export function initHome() {
     });
 
     /* ---------- Ritual: pinned 3D stack ---------- */
-    if (!rm) {
+    if (!rm && !matchMedia('(max-width: 767px)').matches) {
       const slides = $$('.list__main__slide');
       slides.forEach((slide, i) => {
         if (i === slides.length - 1) return;

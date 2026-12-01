@@ -1,3 +1,4 @@
+import './motion-loader'; // kick off the animation code download first
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';

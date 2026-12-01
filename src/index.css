@@ -43,7 +43,7 @@ html { font-size: 1.484375rem; }
 }
 .body.light {
   --mainbg: #f9f0f5; --mainbg-gradient: #f9f0f500;
-  --fonts-100: #3a1d43; --fonts-64: #3a1d43a3; --fonts-50: #3a1d4380; --fonts-30: #3a1d434d; --fonts-20: #3a1d4333;
+  --fonts-100: #3a1d43; --fonts-64: #3a1d43b8; --fonts-50: #3a1d43ab; --fonts-30: #3a1d434d; --fonts-20: #3a1d4333;
   --secondbg: #f3e6f0; --lines: #e8d7e4; --menu: #cbb6ea; --pill-ink: #3a1d43;
   --menu-colors: #3a1d432b; --prc: #3a1d431a; --dots-pattern: #ecdcef; --dash: #25142d;
   --flash-a: #b14bd9; --card: #ffffff;
@@ -119,6 +119,7 @@ img.ph { display: block; width: 100%; height: 100%; max-width: none; object-fit:
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 2rem;
 }
 .preloader > * { will-change: opacity, filter; }
+html.no-preloader .preloader { display: none; }
 html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .preloader__row { width: 100%; display: flex; justify-content: space-between; align-items: center; }
 .preloader__row svg, .preloader__spin { width: 3.5rem; height: 3.5rem; color: var(--fonts-100); }
@@ -213,13 +214,21 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .hero__fade.top { top: 0; background: linear-gradient(180deg, var(--mainbg), var(--mainbg-gradient)); }
 .hero__fade.bottom { bottom: 0; background: linear-gradient(180deg, var(--mainbg-gradient), var(--mainbg)); }
 .hero__carousel__wrap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-top: 2.5rem; }
-.hero__carousel__in { will-change: transform; position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
-.hero__carousel__deg { position: absolute; }
+.hero__carousel__in { will-change: transform; animation: ringSpin 32s linear infinite; position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
+.hero__carousel__deg { position: absolute; transform: rotate(var(--d, 0deg)); }
 .hero__card {
   position: relative; top: calc(var(--R) * -1); width: calc(var(--R) * .37); height: calc(var(--R) * .44);
   border-radius: calc(var(--R) * .12); background: var(--lines); overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
-.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; will-change: transform; }
+.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; will-change: transform;
+  transform: rotate(calc(var(--d, 0deg) * -1)); animation: ringCounter 32s linear infinite; }
+/* The ring turns clockwise; each photo turns back at the same rate so it stays upright.
+   Transform-only CSS animations run on the compositor, so they stay smooth while the page is busy. */
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@keyframes ringCounter {
+  from { transform: rotate(calc(var(--d, 0deg) * -1)); }
+  to { transform: rotate(calc(var(--d, 0deg) * -1 - 360deg)); }
+}
 /* Each card is its own GPU layer, so the turning ring never repaints the rest of the page. */
 .hero__card { transform: translateZ(0); }
 /* Headline words waiting for their scroll flash. */
@@ -241,7 +250,7 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 /* ---------- Shop grid (best sellers / sets) ---------- */
 .tabs { display: flex; align-items: baseline; gap: 1.25rem; }
 .tabs::before { content: ''; width: 1rem; height: 1rem; border-radius: 50%; background: var(--fonts-100); align-self: center; }
-.tabs button { background: none; border: 0; font-size: 3.25rem; font-weight: 500; letter-spacing: -.1rem; line-height: 1; color: var(--fonts-30); transition: color .25s; }
+.tabs button { background: none; border: 0; font-size: 3.25rem; font-weight: 500; letter-spacing: -.1rem; line-height: 1; color: var(--fonts-50); transition: color .25s; }
 .tabs button[aria-selected='true'] { color: var(--fonts-100); }
 .tabs button:hover { color: var(--fonts-64); }
 .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--lines); border-left: 1px solid var(--lines); }
@@ -269,7 +278,7 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .pcard__info { text-align: center; }
 .pcard__name { font-size: .95rem; font-weight: 500; }
 .pcard__meta { font-size: .8rem; color: var(--fonts-64); margin-top: .2rem; display: flex; gap: .4rem; justify-content: center; align-items: baseline; }
-.pcard__meta s { color: var(--fonts-30); }
+.pcard__meta s { color: var(--fonts-50); }
 .stars { color: var(--accent); letter-spacing: .05rem; font-size: .7rem; }
 .shop-grid.swap .pcard { animation: cardIn .6s cubic-bezier(.2, .7, .2, 1) both; }
 .shop-grid.swap .pcard:nth-child(2) { animation-delay: .06s; }
@@ -369,7 +378,7 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .st__info { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.6rem; }
 .st__tag { display: flex; align-items: center; gap: .7rem; font-size: 1.45rem; font-weight: 500; letter-spacing: -.03rem; }
 .st__tag::before { content: ''; width: .8rem; height: .8rem; border-radius: 50%; background: #b9a4ea; flex: none; }
-.st__p { margin: .6rem 0 0 1.5rem; font-size: 1.15rem; line-height: 1.4; color: #3a1d43b3; }
+.st__p { margin: .6rem 0 0 1.5rem; font-size: 1.15rem; line-height: 1.4; color: #3a1d43cc; }
 .st__row { display: flex; gap: 1rem; height: min(27rem, 37vh); }
 .st__card { position: relative; flex: 1; border-radius: 1.6rem; overflow: hidden; box-shadow: 0 1.5rem 3rem #3a1d431a; }
 .st__card.w { flex: 1.95; }
@@ -541,7 +550,8 @@ button.st__cap:hover { background: #2c14338a; }
   .hero__slider__wrap { width: 100%; }
   .hero__title { font-size: calc(var(--R) * .165); }
   .hero__sub { font-size: .8rem; margin-top: .75rem; }
-  .hero__cta { display: none; }
+  .hero__cta { margin-top: 1rem; }
+  .hero__cta .pill { height: 2.75rem; padding: 0 1.1rem; font-size: .9rem; }
   .sec { padding: 5rem 1rem; }
   .sec__head { flex-direction: column; align-items: flex-start; }
   .sec__title { font-size: 2.5rem; letter-spacing: -.06rem; }
@@ -602,7 +612,8 @@ button.st__cap:hover { background: #2c14338a; }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .preloader { display: none; }
-  .hero__row, .how__col, .marquee__row, .preloader__spin svg, .st__chip.spin svg { animation: none !important; }
+  .hero__row, .how__col, .marquee__row, .preloader__spin svg, .st__chip.spin svg,
+  .hero__carousel__in, .hero__card .ph { animation: none !important; }
 }
 
 /* ---------- Product page ---------- */
@@ -631,7 +642,7 @@ button.st__cap:hover { background: #2c14338a; }
 .pdp__rating:hover { color: var(--fonts-100); }
 .pdp__price { display: flex; align-items: baseline; gap: .75rem; margin: 2rem 0 1rem; font-size: 1rem; }
 .pdp__price b { font-size: 2rem; font-weight: 500; letter-spacing: -.05rem; }
-.pdp__price s { color: var(--fonts-30); font-size: 1.1rem; }
+.pdp__price s { color: var(--fonts-50); font-size: 1.1rem; }
 .pdp__short { font-size: 1.2rem; line-height: 1.45; color: var(--fonts-64); max-width: 32rem; }
 .pdp__tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.5rem 0 2rem; }
 .pdp__tags .chip { font-size: .8rem; padding: .3rem .75rem; }
@@ -862,4 +873,25 @@ button.st__cap:hover { background: #2c14338a; }
   .promo-tile__sub { font-size: .8rem; }
   /* keep the header pill clear of the account and bag icons */
   .prc { display: none; }
+}
+
+/* ---------- Phones: ritual as normal sections, comfortable tap targets ---------- */
+@media screen and (max-width: 767px) {
+  .list__main__slide { height: auto; margin-bottom: .75rem; }
+  .list__main__content__wrap { height: auto; }
+  .list__main__content { position: relative; inset: auto; padding: 2.5rem 1rem 1.25rem; gap: 1.75rem; border-radius: 1.5rem; margin: 0 .5rem; }
+
+  /* every link and button at least 44px tall */
+  .menu__item a, .foot__cols a, .pcard__name a, .pdp__crumbs a, .pdp__rating, .hero__wrap a,
+  .shopall__cats button, .tabs button, .link-btn, .chip, .admin__tabs button, .foot__legal a {
+    min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .pcard__name a { justify-content: center; }
+  .menu__links { gap: 0; }
+  .foot__cols ul { gap: 0; }
+  .qty button { width: 2.75rem; }
+  .qty { height: 2.75rem; }
+  .round { width: 2.5rem; height: 2.5rem; }
+  .header__right { gap: .4rem; }
+  .theme-btn { width: 2.25rem; height: 2.25rem; }
 }

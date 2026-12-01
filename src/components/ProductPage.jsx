@@ -36,7 +36,7 @@ function Gallery({ p }) {
         ))}
       </div>
       <div className="pdp__stage">
-        <div className="pdp__track" ref={track} onScroll={onScroll}>
+        <div className="pdp__track" ref={track} onScroll={onScroll} tabIndex={0} aria-label={`${p.name} photos, swipe or use arrow keys`}>
           {p.gallery.map((k, i) => (
             <div key={k} className={`pdp__slide ${i === active ? 'on' : ''}`}>
               <Ph img={k} alt={i === 0 ? p.name : ''} priority={i === 0} sizes="(max-width: 991px) 100vw, 50vw" />

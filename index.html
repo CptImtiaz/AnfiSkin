@@ -12,7 +12,10 @@
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <script>
       document.documentElement.classList.add('is-loading');
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('is-loading');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.pathname !== '/') {
+        document.documentElement.classList.remove('is-loading');
+        document.documentElement.classList.add('no-preloader');
+      }
     </script>
   </head>
   <body class="body light">

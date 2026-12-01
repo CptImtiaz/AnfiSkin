@@ -124,6 +124,7 @@ export default function ShopAll() {
         {items.length} {items.length === 1 ? 'product' : 'products'}
       </p>
 
+      <h2 className="sr-only">Products</h2>
       {items.length ? (
         <div className="shop-grid swap" key={`${cat}-${concern}-${sort}`}>
           {items.map((p, i) => [
