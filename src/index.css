@@ -246,6 +246,9 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
   background: linear-gradient(90deg, var(--flash-a), var(--flash-b)); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2, .8, .2, 1);
 }
 .tabs button[aria-selected='true']::after { transform: scaleX(1); }
+.tabs__title { position: relative; padding-bottom: .35rem; font-size: 3.25rem; font-weight: 500; letter-spacing: -.1rem; line-height: 1; color: var(--fonts-100); }
+.tabs__title .it { font-size: 1.12em; letter-spacing: -.02em; }
+.tabs__title::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--flash-a), var(--flash-b)); }
 .tabs button:hover { color: var(--fonts-64); }
 .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--lines); border-left: 1px solid var(--lines); }
 .pcard { position: relative; display: flex; flex-direction: column; border-right: 1px solid var(--lines); border-bottom: 1px solid var(--lines); padding: 1rem; min-height: 34rem; }
@@ -548,7 +551,7 @@ button.st__cap:hover { background: #2c14338a; }
   .sec { padding: 5rem 1rem; }
   .sec__head { flex-direction: column; align-items: flex-start; }
   .sec__title { font-size: 2.5rem; letter-spacing: -.06rem; }
-  .tabs button { font-size: 1.75rem; letter-spacing: -.04rem; }
+  .tabs button, .tabs__title { font-size: 1.75rem; letter-spacing: -.04rem; }
   .tabs::before { width: .6rem; height: .6rem; }
   .pcard { min-height: 20rem; padding: .75rem; }
   .pcard__add { opacity: 1; transform: none; height: 2.25rem; font-size: .75rem; left: .5rem; right: .5rem; bottom: .5rem; }
