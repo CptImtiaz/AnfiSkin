@@ -74,8 +74,8 @@ export default function ProductPage({ id }) {
 
   useEffect(() => {
     setQty(1);
-    if (p) setMeta(`${p.name} — AnfiSkin`, `${p.short} ${tk(p.price)}, free delivery over ${tk(FREE_SHIPPING)}. Cash on delivery across Bangladesh.`);
-    else setMeta('Product not found — AnfiSkin', 'This product could not be found.');
+    if (p) setMeta(`AnfiSkin: ${p.name}`, `${p.short} ${tk(p.price)}. Cash on delivery across Bangladesh, free delivery over ${tk(FREE_SHIPPING)}.`);
+    else setMeta('AnfiSkin: Product not found', 'This product could not be found.');
   }, [p]);
 
   // Sticky mobile add-to-bag bar appears once the main button scrolls away.
@@ -151,7 +151,7 @@ export default function ProductPage({ id }) {
               </button>
             </div>
             <div className="pdp__ship u-small-text-1 u-fonts-64">
-              {left > 0 ? <>Add {tk(left)} more for free delivery.</> : <>Your order ships free.</>} Cash on delivery, dispatched within 1–2 days.
+              {left > 0 ? <>Add {tk(left)} more for free delivery.</> : <>Your order ships free.</>} Pay cash when it arrives. We send orders out within 1 to 2 days.
             </div>
 
             <ul className="pdp__perks">
@@ -176,9 +176,9 @@ export default function ProductPage({ id }) {
               </Accordion>
               <Accordion title="Shipping & returns">
                 <p>
-                  Cash on delivery across Bangladesh. Delivery is {tk(DELIVERY.inside)} inside Dhaka city (1–2 days) and{' '}
-                  {tk(DELIVERY.outside)} elsewhere (2–4 days), free on orders over {tk(FREE_SHIPPING)}. Check your parcel when it
-                  arrives. Not glowing? Return it within 7 days for an exchange or refund.
+                  Cash on delivery across Bangladesh. Delivery is {tk(DELIVERY.inside)} inside Dhaka city (1 to 2 days) and{' '}
+                  {tk(DELIVERY.outside)} everywhere else (2 to 4 days), and free on orders over {tk(FREE_SHIPPING)}. Open and check your parcel when it
+                  arrives. If something isn't right, tell us within 7 days and we'll exchange it or give your money back.
                 </p>
               </Accordion>
             </div>
@@ -188,7 +188,7 @@ export default function ProductPage({ id }) {
 
       <section className="sec pdp__more">
         <div className="sec__head">
-          <h2 className="sec__title">Complete the <span className="it">ritual.</span></h2>
+          <h2 className="sec__title">Goes well <span className="it">with.</span></h2>
           <a href="/#ritual" className="pill ghost">See the four steps</a>
         </div>
         <div className="shop-grid">
@@ -198,7 +198,7 @@ export default function ProductPage({ id }) {
 
       <section id="pdp-reviews" className="sec">
         <div className="sec__head">
-          <h2 className="sec__title">What people <span className="it">say.</span></h2>
+          <h2 className="sec__title">What customers <span className="it">say.</span></h2>
           <div className="score">
             <b>{p.rating}</b>
             <div>

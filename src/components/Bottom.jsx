@@ -49,7 +49,7 @@ function Quiz({ onClose }) {
         ) : (
           <>
             <h3 id="quiz-title" className="u-title-3" style={{ fontSize: '1.9rem', lineHeight: 1.15, letterSpacing: '-.05rem' }}>
-              Your skin will love <span className="it">this.</span>
+              Start with <span className="it">this.</span>
             </h3>
             <div className="quiz__result">
               <Ph img={result.img} />
@@ -76,24 +76,24 @@ export function Plan() {
     <section id="plan" className="sec">
       <div className="plan">
         <div>
-          <div className="u-tag dot-tag" style={{ marginBottom: '2rem' }}>Personalised skincare</div>
+          <div className="u-tag dot-tag" style={{ marginBottom: '2rem' }}>Not sure where to start?</div>
           <h2 className="sec__title" data-flash="">
-            Glow with a plan
+            Tell us about
             <br />
-            made just for <span className="it">you.</span>
+            your <span className="it">skin.</span>
           </h2>
           <ul className="plan__list">
-            <li><Doctor /> Free 15-minute video consult with a skin therapist</li>
-            <li><Chat /> A routine built for your skin type, goals and budget</li>
-            <li><Truck /> Refills every 8 weeks, skip or cancel anytime</li>
-            <li><Leaf /> Save 15% on every subscription order</li>
+            <li><Doctor /> Answer 3 quick questions and we’ll suggest a product</li>
+            <li><Chat /> Or call us, and we’ll help you choose</li>
+            <li><Truck /> Cash on delivery, no advance payment</li>
+            <li><Leaf /> Exchange or refund within 7 days</li>
           </ul>
           <div className="plan__btns">
             <button className="pill" onClick={() => setQuiz(true)}>Take the skin quiz</button>
-            <button className="pill ghost" onClick={() => notify('Consult booking opens soon. We’ll email you.')}>Book a free consult</button>
+            <button className="pill ghost" onClick={() => notify('Call booking is coming soon. For now, try the 3-question quiz.')}>Talk to us</button>
           </div>
           <p className="plan__note">
-            *In a 4-week consumer study of 112 participants using the full ritual twice daily, 91% said their skin looked more radiant.
+            Everyone’s skin is different. If something doesn’t suit you, tell us within 7 days and we’ll sort it out.
           </p>
         </div>
         <div className="plan__media">
@@ -101,8 +101,8 @@ export function Plan() {
           <div className="plan__float">
             <Ph img="base:0" />
             <div>
-              <b>Matched in 60 seconds</b>
-              <small>3 questions · no sign-up</small>
+              <b>Takes under a minute</b>
+              <small>3 questions, no sign-up</small>
             </div>
           </div>
         </div>
@@ -114,12 +114,12 @@ export function Plan() {
 
 /* ---------- Reviews ---------- */
 export const REVIEWS = [
-  ['faces:1', 'Lena M.', 'Radiance dropper serum', 'My skin hasn’t looked this even in years. Three drops at night and I wake up glowing.'],
-  ['faces:0', 'Hana K.', 'Velvet cleansing gel', 'Finally a cleanser that takes off sunscreen without leaving my face tight. Already on my second tube.'],
-  ['faces:2', 'Amara O.', 'Cloud peptide cream', 'Rich but never greasy. My dry patches were gone by the end of the first week.'],
-  ['faces:3', 'Priya S.', 'Full glow ritual set', 'The set is a lovely gift and an even better routine. Everything layers beautifully.'],
-  ['faces:4', 'Saoirse B.', 'Dew radiance day oil', 'Sensitive, freckly skin here, and zero redness. It sits perfectly under my SPF.'],
-  ['faces:5', 'Camila R.', 'Night repair duo', 'I noticed softer lines around my eyes after a month. The packaging is gorgeous too.'],
+  ['faces:1', 'Lena M.', 'Radiance dropper serum', 'I use three drops at night. After about a month my skin tone looks much more even, and it doesn’t feel sticky at all.'],
+  ['faces:0', 'Hana K.', 'Velvet cleansing gel', 'It actually takes my sunscreen off and my face doesn’t feel tight afterwards. On my second tube now.'],
+  ['faces:2', 'Amara O.', 'Cloud peptide cream', 'My cheeks get dry in winter. This fixed it in about a week, and it isn’t greasy.'],
+  ['faces:3', 'Priya S.', 'Full glow ritual set', 'Bought it as a gift for my sister and ended up ordering one for myself too.'],
+  ['faces:4', 'Saoirse B.', 'Dew radiance day oil', 'My skin is sensitive and this hasn’t caused any redness. Sunscreen goes on fine over it.'],
+  ['faces:5', 'Camila R.', 'Night repair duo', 'Took a few weeks, but the lines near my eyes look softer. Delivery was quick too.'],
 ];
 
 export function Reviews() {
@@ -127,7 +127,7 @@ export function Reviews() {
     <section id="reviews" className="sec">
       <div className="sec__head">
         <h2 className="sec__title" data-flash="">
-          Loved by <span className="it">real</span> skin.
+          What customers <span className="it">tell us.</span>
         </h2>
         <div className="score">
           <b>4.9</b>
@@ -166,15 +166,15 @@ export function Footer() {
     <footer id="footer" className="foot">
       <div className="foot__news">
         <h2 className="sec__title foot__title">
-          Get 10% off your
+          New launches and offers,
           <br />
-          first <span className="it">ritual.</span>
+          in your <span className="it">inbox.</span>
         </h2>
         <form
           className="foot__form"
           onSubmit={(e) => {
             e.preventDefault();
-            notify('Welcome! Your code GLOW10 is on its way.');
+            notify('Thanks! You’re on the list.');
             setEmail('');
           }}
         >
@@ -190,7 +190,7 @@ export function Footer() {
             AnfiSkin
           </a>
           <p className="u-fonts-64" style={{ marginTop: '1rem', maxWidth: '20rem', fontSize: '.95rem', lineHeight: 1.45 }}>
-            Clean, dermatologist-tested skincare made in small batches. Vegan, cruelty-free and refillable.
+            Simple skincare made for Bangladeshi weather. Vegan, cruelty-free, and cash on delivery anywhere in the country.
           </p>
         </div>
         {[

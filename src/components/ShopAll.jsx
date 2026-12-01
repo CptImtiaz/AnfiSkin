@@ -28,7 +28,7 @@ function RitualTile() {
       <div className="promo-tile__body">
         <span className="u-small-text-2">The full ritual</span>
         <b>Cleanse, treat, hydrate.<br />Save {tk(set.compare - set.price)} on the set.</b>
-        <span className="promo-tile__sub">Serum, gel and cream, full size, in one gift-ready box.</span>
+        <span className="promo-tile__sub">Cleanser, serum and cream in full sizes, packed in a gift box.</span>
         <span className="promo-tile__cta">Shop the set · {tk(set.price)} →</span>
       </div>
     </a>
@@ -39,7 +39,7 @@ export default function ShopAll() {
   const [{ cat, concern, sort }, setState] = useState(readQuery);
 
   useEffect(() => {
-    document.title = 'All products — AnfiSkin';
+    document.title = 'AnfiSkin: All products';
     document.querySelector('meta[name="description"]')?.setAttribute(
       'content',
       'Shop every AnfiSkin serum, cleanser, moisturiser, face oil and set. Cash on delivery across Bangladesh.'
@@ -87,7 +87,7 @@ export default function ShopAll() {
         <div>
           <h1 className="sec__title">All <span className="it">products.</span></h1>
           <p className="u-fonts-64 shopall__intro">
-            Clean, vegan formulas built to layer. Cash on delivery across Bangladesh, free delivery over {tk(FREE_SHIPPING)}.
+            Everything we make, in one place. Pay cash when your order arrives, and delivery is free over {tk(FREE_SHIPPING)}.
           </p>
         </div>
       </header>
@@ -133,7 +133,7 @@ export default function ShopAll() {
         </div>
       ) : (
         <div className="shopall__empty">
-          <p>No products match these filters yet.</p>
+          <p>Nothing matches that combination. Try another filter.</p>
           <button className="pill ghost" onClick={() => set({ cat: 'All', concern: '' })}>Show all products</button>
         </div>
       )}

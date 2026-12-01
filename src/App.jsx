@@ -16,8 +16,8 @@ import { AccountPage } from './components/Account';
 import { PrivacyPage, TermsPage } from './components/Legal';
 import { initGlobal, initHome } from './motion';
 
-const HOME_TITLE = 'AnfiSkin — Skincare for a Radiant Ritual';
-const HOME_DESC = 'AnfiSkin makes clean, dermatologist-formulated serums, cleansers and creams for luminous skin. Cash on delivery across Bangladesh, free delivery over ৳3,000.';
+const HOME_TITLE = 'AnfiSkin: Gentle skincare, delivered across Bangladesh';
+const HOME_DESC = 'Serums, cleansers and creams made for Bangladeshi weather. Pay cash on delivery anywhere in the country, free delivery over ৳3,000.';
 
 function Home() {
   useEffect(() => {
