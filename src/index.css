@@ -239,8 +239,6 @@ html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .tabs::before { content: ''; width: 1rem; height: 1rem; border-radius: 50%; background: var(--fonts-100); align-self: center; }
 .tabs button { background: none; border: 0; font-size: 3.25rem; font-weight: 500; letter-spacing: -.1rem; line-height: 1; color: var(--fonts-30); transition: color .25s; }
 .tabs button[aria-selected='true'] { color: var(--fonts-100); }
-.tabs a { font-size: 3.25rem; font-weight: 500; letter-spacing: -.1rem; line-height: 1; color: var(--fonts-100); text-decoration: none; }
-.tabs a:hover { color: var(--fonts-64); }
 .tabs button:hover { color: var(--fonts-64); }
 .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--lines); border-left: 1px solid var(--lines); }
 .pcard { position: relative; display: flex; flex-direction: column; border-right: 1px solid var(--lines); border-bottom: 1px solid var(--lines); padding: 1rem; min-height: 34rem; }
@@ -543,7 +541,7 @@ button.st__cap:hover { background: #2c14338a; }
   .sec { padding: 5rem 1rem; }
   .sec__head { flex-direction: column; align-items: flex-start; }
   .sec__title { font-size: 2.5rem; letter-spacing: -.06rem; }
-  .tabs button, .tabs a { font-size: 1.75rem; letter-spacing: -.04rem; }
+  .tabs button { font-size: 1.75rem; letter-spacing: -.04rem; }
   .tabs::before { width: .6rem; height: .6rem; }
   .pcard { min-height: 20rem; padding: .75rem; }
   .pcard__add { opacity: 1; transform: none; height: 2.25rem; font-size: .75rem; left: .5rem; right: .5rem; bottom: .5rem; }

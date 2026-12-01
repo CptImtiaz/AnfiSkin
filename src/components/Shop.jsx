@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ALL, tk, productUrl } from '../data';
+import { PRODUCTS, SETS, tk, productUrl } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
 import { Bag, Check, Leaf, Refresh, Shield, Truck } from './Icons';
@@ -46,21 +46,24 @@ export function ProductCard({ p }) {
 }
 
 export default function Shop() {
+  const [tab, setTab] = useState('all');
+  const items = tab === 'all' ? PRODUCTS : SETS;
   return (
     <section id="shop" className="sec">
       <div className="sec__head">
-        <h2 className="tabs">
-          <a href="/shop" aria-current="true">all products</a>
-        </h2>
+        <div className="tabs" role="tablist" aria-label="Shop collections">
+          <button role="tab" aria-selected={tab === 'all'} onClick={() => setTab('all')}>all products</button>
+          <button role="tab" aria-selected={tab === 'sets'} onClick={() => setTab('sets')}>sets</button>
+        </div>
         <p className="u-body-2 u-fonts-64" style={{ maxWidth: '22rem' }}>
-          The complete Lunelle collection: four formulas and four sets, built to layer. Clean, vegan and gentle enough for every day.
+          The Lunelle collection: four formulas, built to layer. Clean, vegan and gentle enough for every day.
         </p>
       </div>
-      <div className="shop-grid">
-        {ALL.map((p) => <ProductCard key={p.id} p={p} />)}
+      <div className="shop-grid swap" key={tab} role="tabpanel">
+        {items.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
       <div className="shop-more">
-        <a href="/shop" className="pill ghost">Filter by category &amp; skin concern →</a>
+        <a href="/shop" className="pill ghost">View all products →</a>
       </div>
       <div className="perks">
         <div className="perk"><Truck /> Free delivery over ৳3,000</div>
