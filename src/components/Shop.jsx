@@ -50,6 +50,7 @@ export default function Shop() {
   const items = tab === 'best' ? PRODUCTS : SETS;
   return (
     <section id="shop" className="sec">
+      <h2 className="sr-only">{tab === 'best' ? 'Best sellers' : 'Sets'}</h2>
       <div className="sec__head">
         <div className="tabs" role="tablist" aria-label="Shop collections">
           <button role="tab" aria-selected={tab === 'best'} onClick={() => setTab('best')}>best sellers</button>

@@ -14,7 +14,8 @@ import ShopAll from './components/ShopAll';
 import Checkout from './components/Checkout';
 import { AccountPage } from './components/Account';
 import { PrivacyPage, TermsPage } from './components/Legal';
-import { initGlobal, initHome } from './motion';
+// The animation code (GSAP + SplitType) is its own chunk; its download starts in motion-loader.js.
+import { loadMotion } from './motion-loader';
 
 const HOME_TITLE = 'AnfiSkin: Gentle skincare, delivered across Bangladesh';
 const HOME_DESC = 'Serums, cleansers and creams made for Bangladeshi weather. Pay cash on delivery anywhere in the country, free delivery over ৳3,000.';
@@ -23,7 +24,15 @@ function Home() {
   useEffect(() => {
     document.title = HOME_TITLE;
     document.querySelector('meta[name="description"]')?.setAttribute('content', HOME_DESC);
-    return initHome();
+    let cleanup;
+    let cancelled = false;
+    loadMotion().then((m) => {
+      if (!cancelled) cleanup = m.initHome();
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, []);
 
   return (
@@ -46,7 +55,7 @@ function Pages() {
   const route = productId ? 'product' : { '/shop': 'shop', '/checkout': 'checkout', '/account': 'account', '/privacy': 'privacy', '/terms': 'terms' }[path.replace(/\/$/, '') || '/'] || 'home';
 
   useEffect(() => {
-    initGlobal({ isHome: route === 'home' });
+    loadMotion().then((m) => m.initGlobal({ isHome: route === 'home' }));
     // Global chrome is set up once; route changes are handled by the pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -280,7 +280,7 @@ export function initHome() {
     });
 
     /* ---------- Ritual: pinned 3D stack ---------- */
-    if (!rm) {
+    if (!rm && !matchMedia('(max-width: 767px)').matches) {
       const slides = $$('.list__main__slide');
       slides.forEach((slide, i) => {
         if (i === slides.length - 1) return;
@@ -350,7 +350,8 @@ export function initHome() {
       const returning = store.get('anfiskin_preloader_v1') === '1';
       store.set('anfiskin_preloader_v1', '1');
       // Kept short on purpose: ~2.6s first visit, ~0.5s for returning visitors.
-      const sp = returning ? 1 / 5 : 0.5;
+      // ~1.3s on a first visit, ~0.8s for returning visitors; any tap or key skips it.
+      const sp = returning ? 0.15 : 0.25;
       const hash = location.hash;
       scrollTo(0, 0);
       document.documentElement.style.overflow = document.body.style.overflow = 'hidden';
@@ -379,7 +380,7 @@ export function initHome() {
       }
 
       const kids = [...pre.children];
-      gsap.timeline({
+      const intro = gsap.timeline({
         onComplete: () => {
           document.documentElement.classList.remove('is-loading');
           pre.style.visibility = 'hidden';
@@ -392,18 +393,22 @@ export function initHome() {
           });
         },
       })
-        .set(kids, { visibility: 'visible' })
-        .fromTo(kids, { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', duration: 1 * sp, stagger: 0.05 * sp, ease: 'power2.out' })
-        .to(kids, { opacity: 0, filter: 'blur(20px)', duration: 1 * sp, delay: 2.5 * sp, stagger: 0.05 * sp, ease: 'power2.in' })
+        .set(kids, { animation: 'none', opacity: 1, filter: 'blur(0px)' }) // hand over from the CSS fade-in
+        .to(kids, { opacity: 0, filter: 'blur(12px)', duration: 1 * sp, delay: Math.max(0, 1.1 - performance.now() / 1000) + 0.35 * sp, stagger: 0.05 * sp, ease: 'power2.in' })
         .to(pre, { opacity: 0, duration: 0.6 * sp, ease: 'power2.in' });
+
+      // Let impatient visitors through straight away.
+      const skip = () => {
+        if (intro.progress() < 1) intro.progress(1);
+        pre.style.pointerEvents = 'none';
+        removeEventListener('keydown', skip);
+      };
+      pre.style.pointerEvents = 'auto';
+      pre.addEventListener('pointerdown', skip, { once: true });
+      addEventListener('keydown', skip, { once: true });
+      disposers.push(() => removeEventListener('keydown', skip));
     };
-    if (document.readyState === 'complete') start();
-    else {
-      addEventListener('load', start, { once: true });
-      disposers.push(() => removeEventListener('load', start));
-    }
-    const failsafe = setTimeout(start, 4000);
-    disposers.push(() => clearTimeout(failsafe));
+    start();
   } else {
     hidePreloader();
     if (!rm) playHeroIntro();
