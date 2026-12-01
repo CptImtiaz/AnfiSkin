@@ -56,7 +56,7 @@ export function Hero() {
       <div className="hero__carousel__wrap" aria-hidden="true">
         <div className="hero__carousel__in">
           {RING.map(([d, k]) => (
-            <div className="hero__carousel__deg" data-deg={d} key={d}>
+            <div className="hero__carousel__deg" data-deg={d} key={d} style={{ '--d': `${d}deg` }}>
               <div className="hero__card">
                 <Ph img={k} />
               </div>

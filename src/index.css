@@ -120,11 +120,7 @@ img.ph { display: block; width: 100%; height: 100%; max-width: none; object-fit:
 }
 .preloader > * { will-change: opacity, filter; }
 html.no-preloader .preloader { display: none; }
-/* The intro fades in with CSS on the very first paint, before any JavaScript has loaded. */
-html.is-loading .preloader > * { animation: preIn .45s ease-out both; }
-html.is-loading .preloader > :nth-child(2) { animation-delay: .05s; }
-html.is-loading .preloader > :nth-child(3) { animation-delay: .1s; }
-@keyframes preIn { from { opacity: 0; filter: blur(12px); } }
+html.is-loading .preloader > * { opacity: 0; visibility: hidden; }
 .preloader__row { width: 100%; display: flex; justify-content: space-between; align-items: center; }
 .preloader__row svg, .preloader__spin { width: 3.5rem; height: 3.5rem; color: var(--fonts-100); }
 .preloader__spin svg { animation: spinStep 1s steps(8) infinite; }
@@ -218,13 +214,21 @@ html.is-loading .preloader > :nth-child(3) { animation-delay: .1s; }
 .hero__fade.top { top: 0; background: linear-gradient(180deg, var(--mainbg), var(--mainbg-gradient)); }
 .hero__fade.bottom { bottom: 0; background: linear-gradient(180deg, var(--mainbg-gradient), var(--mainbg)); }
 .hero__carousel__wrap { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; pointer-events: none; padding-top: 2.5rem; }
-.hero__carousel__in { will-change: transform; position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
-.hero__carousel__deg { position: absolute; }
+.hero__carousel__in { will-change: transform; animation: ringSpin 32s linear infinite; position: relative; width: calc(var(--R) * 2.9); height: calc(var(--R) * 2.9); display: flex; align-items: center; justify-content: center; }
+.hero__carousel__deg { position: absolute; transform: rotate(var(--d, 0deg)); }
 .hero__card {
   position: relative; top: calc(var(--R) * -1); width: calc(var(--R) * .37); height: calc(var(--R) * .44);
   border-radius: calc(var(--R) * .12); background: var(--lines); overflow: hidden; display: flex; align-items: center; justify-content: center;
 }
-.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; will-change: transform; }
+.hero__card .ph { width: calc(var(--R) * .52); height: calc(var(--R) * .52); flex: none; will-change: transform;
+  transform: rotate(calc(var(--d, 0deg) * -1)); animation: ringCounter 32s linear infinite; }
+/* The ring turns clockwise; each photo turns back at the same rate so it stays upright.
+   Transform-only CSS animations run on the compositor, so they stay smooth while the page is busy. */
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@keyframes ringCounter {
+  from { transform: rotate(calc(var(--d, 0deg) * -1)); }
+  to { transform: rotate(calc(var(--d, 0deg) * -1 - 360deg)); }
+}
 /* Each card is its own GPU layer, so the turning ring never repaints the rest of the page. */
 .hero__card { transform: translateZ(0); }
 /* Headline words waiting for their scroll flash. */
@@ -608,7 +612,8 @@ button.st__cap:hover { background: #2c14338a; }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .preloader { display: none; }
-  .hero__row, .how__col, .marquee__row, .preloader__spin svg, .st__chip.spin svg { animation: none !important; }
+  .hero__row, .how__col, .marquee__row, .preloader__spin svg, .st__chip.spin svg,
+  .hero__carousel__in, .hero__card .ph { animation: none !important; }
 }
 
 /* ---------- Product page ---------- */
