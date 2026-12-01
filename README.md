@@ -22,7 +22,7 @@ npm run build    # production build in dist/
 10. **Reviews**, **newsletter** and **footer**.
 11. **Product pages** at `/products/<id>`: an image gallery (swipeable on phones), quantity and add-to-bag, ingredient and how-to-use sections, "complete the ritual" suggestions, reviews and a sticky add-to-bag bar on mobile.
 12. **Cart drawer**: quantities, a free-delivery progress bar, an upsell and a link to checkout. The bag is saved in localStorage.
-13. **Checkout** (`/checkout`): sign in with Google, then enter delivery details (division, district, area, address) and choose inside or outside Dhaka delivery. Payment is **cash on delivery** only. Delivery details are remembered for next time.
+13. **Checkout** (`/checkout`): guest checkout (Google's One Tap offers an optional sign-in); enter delivery details (division, district, area, address) and choose inside or outside Dhaka delivery. Payment is **cash on delivery** only. Delivery details are remembered for next time.
 14. **My account** (`/account`): Google profile, sign out, and orders placed from this device.
 
 Prices are in Bangladeshi taka. Delivery is ৳70 inside Dhaka and ৳130 outside, free over ৳3,000 (set in `src/data.js`).
@@ -31,7 +31,7 @@ All brand, product, press and reviewer names are invented. Reduced-motion prefer
 
 ## Setting up ordering (Google sign-in + Google Sheet)
 
-There is no database yet. Customers sign in with Google, and each order is checked on the server and added as a row to a Google Sheet you own.
+There is no database yet. Customers can check out as guests or sign in with Google (optional), and each order is checked on the server and added as a row to a Google Sheet you own.
 
 **1. Google sign-in.** In [Google Cloud Console](https://console.cloud.google.com) → APIs & Services:
 - *OAuth consent screen*: External, app name, support email, then **Publish app** (in "Testing" mode only 100 listed test users can sign in).
@@ -47,7 +47,7 @@ Each order becomes a row with order ID, Dhaka time, status, customer details, it
 
 **Welcome email.** The first time someone signs in, `api/welcome.js` verifies their Google token and asks the same script to add them to a *Customers* tab and send a one-time "Welcome to AnfiSkin" email from your Gmail (display name "AnfiSkin"). Anyone already in the tab never gets it twice. Gmail allows about 100 such emails a day (1,500 on Google Workspace); if the limit is hit, the *Welcome email* column says so. Run `testWelcome` in the Apps Script editor to send yourself a preview.
 
-How it stays safe: the browser sends Google's signed ID token with each order, and `api/orders.js` verifies it against Google's keys and this site's Client ID. Prices and delivery are recalculated on the server. The sheet only accepts requests carrying `ORDERS_SHEET_TOKEN`.
+How it stays safe: when a customer is signed in, the browser sends Google's signed ID token with the order and `api/orders.js` verifies it against Google's keys and this site's Client ID before recording their email. Prices and delivery are recalculated on the server. The sheet only accepts requests carrying `ORDERS_SHEET_TOKEN`.
 
 "My account" shows the customer's Google profile and the orders placed from that device. Saved delivery details are kept on the device.
 

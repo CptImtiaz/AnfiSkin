@@ -4,7 +4,7 @@ import { useCart } from '../cart';
 import { byId, DELIVERY, deliveryFee, FREE_SHIPPING, tk } from '../data';
 import { DIVISIONS, normalizePhone } from '../bd';
 import Ph from './Ph';
-import { SignIn, localOrders } from './Account';
+import { localOrders } from './Account';
 
 const LAST = 'anfiskin_last_order';
 const SHIPPING = 'anfiskin_shipping';
@@ -72,9 +72,11 @@ function Confirmation({ order }) {
 }
 
 export default function Checkout() {
-  const { configured, user, signedIn, api } = useAuth();
+  const { configured, user, signedIn, api, prompt } = useAuth();
   const { lines, subtotal, clear } = useCart();
+  // Re-show the last confirmation after a refresh, but not once a new bag has been started.
   const [placed, setPlaced] = useState(() => {
+    if (lines.length) return null;
     try { return JSON.parse(sessionStorage.getItem(LAST)); } catch { return null; }
   });
   const [form, setForm] = useState({ name: '', phone: '', division: '', district: '', area: '', address: '', note: '', website: '' });
@@ -89,13 +91,21 @@ export default function Checkout() {
     };
   }, []);
 
-  // Prefill: delivery details saved on this device, or the Google name.
+  // Prefill: delivery details saved on this device, plus the Google name when signed in.
   useEffect(() => {
-    if (!user) return;
     const saved = savedShipping();
-    setForm((f) => ({ ...f, name: f.name || saved.name || displayName(user), ...Object.fromEntries(Object.entries(saved).filter(([k]) => !f[k])) }));
+    setForm((f) => ({
+      ...f,
+      ...Object.fromEntries(Object.entries(saved).filter(([k]) => k in f && !f[k])),
+      name: f.name || saved.name || (user ? displayName(user) : ''),
+    }));
     if (saved.zone) setZone(saved.zone);
   }, [user]);
+
+  // Optional sign-in: show Google's One Tap pop-up to customers who aren't signed in.
+  useEffect(() => {
+    if (configured && !signedIn) prompt();
+  }, [configured, signedIn, prompt]);
 
   const districts = useMemo(() => DIVISIONS[form.division] || [], [form.division]);
   const delivery = deliveryFee(zone, subtotal);
@@ -171,14 +181,9 @@ export default function Checkout() {
       <h1 className="sec__title">Checkout</h1>
       <div className="co__grid">
         <div className="co__main">
-          {!configured || !signedIn ? (
-            <>
-              {status.error && <p className="field__error co__err" role="alert">{status.error}</p>}
-              <SignIn title="1. Sign in with Google" intro="Sign in to place your order. Your details are saved for faster checkout next time." />
-            </>
-          ) : (
+          {/* Guest checkout. Google's One Tap pop-up offers an optional sign-in. */}
             <form className="co__form" onSubmit={submit} noValidate>
-              <div className="co__signed u-small-text-1 u-fonts-64">Signed in as <b>{user.email}</b></div>
+              {signedIn && <div className="co__signed u-small-text-1 u-fonts-64">Signed in as <b>{user.email}</b></div>}
 
               <fieldset>
                 <legend className="u-title-3">Delivery details</legend>
@@ -248,9 +253,8 @@ export default function Checkout() {
               </button>
               <p className="u-small-text-1 u-fonts-50">By placing your order you agree to receive a confirmation call from AnfiSkin.</p>
             </form>
-          )}
         </div>
-        <Summary lines={lines} subtotal={subtotal} delivery={delivery} zoneLabel={signedIn ? zoneLabel : ''} />
+        <Summary lines={lines} subtotal={subtotal} delivery={delivery} zoneLabel={zoneLabel} />
       </div>
     </section>
   );

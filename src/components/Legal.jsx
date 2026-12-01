@@ -75,7 +75,7 @@ export function TermsPage() {
 
       <h2>Orders</h2>
       <ul>
-        <li>You need to sign in with Google to place an order. Please give a correct mobile number and address; we call to confirm every order before dispatch.</li>
+        <li>You can order as a guest or signed in with Google. Please give a correct mobile number and address; we call to confirm every order before dispatch.</li>
         <li>We may cancel an order we cannot confirm, or if a product is out of stock. You will not be charged for cancelled orders.</li>
         <li>Prices are in Bangladeshi taka (৳) and may change; the price shown at checkout is the price you pay.</li>
       </ul>
