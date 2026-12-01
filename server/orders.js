@@ -1,6 +1,6 @@
 // Order validation and pricing. Runs on the server so totals can't be tampered with.
 import { byId, deliveryFee } from '../src/data.js';
-import { DIVISIONS, normalizePhone, ORDER_STATUSES } from '../src/bd.js';
+import { DIVISIONS, normalizePhone } from '../src/bd.js';
 
 export class ValidationError extends Error {
   constructor(fields) {
@@ -70,4 +70,3 @@ export function orderId(now = new Date()) {
   return `AS-${d}-${[...bytes].map((b) => alphabet[b % alphabet.length]).join('')}`;
 }
 
-export const isStatus = (s) => ORDER_STATUSES.includes(s);

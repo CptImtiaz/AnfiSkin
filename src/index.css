@@ -712,8 +712,7 @@ button.st__cap:hover { background: #2c14338a; }
 /* ---------- Auth ---------- */
 .auth-card { display: flex; flex-direction: column; gap: 1rem; padding: 2rem; border-radius: 1.75rem; background: var(--secondbg); max-width: 30rem; }
 .auth-card > p { line-height: 1.45; }
-.auth-google { gap: .65rem; width: 100%; background: var(--mainbg); }
-.auth-google svg { width: 1.1rem; height: 1.1rem; }
+.auth-google-btn { min-height: 44px; display: flex; color-scheme: light; }
 .auth-or { display: flex; align-items: center; gap: 1rem; color: var(--fonts-50); font-size: .8rem; }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--fonts-20); }
 .auth-email { display: flex; flex-direction: column; gap: .6rem; }
@@ -754,6 +753,7 @@ button.st__cap:hover { background: #2c14338a; }
 
 /* ---------- Account / admin ---------- */
 .account { padding: 8rem 2rem 5rem; min-height: 80svh; display: flex; flex-direction: column; gap: 2rem; }
+.account__pic { width: 3rem; height: 3rem; border-radius: 50%; flex: none; }
 .account__who { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: var(--secondbg); max-width: 48rem; }
 .account__who b { display: block; font-weight: 500; font-size: 1.1rem; }
 .account__empty { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }

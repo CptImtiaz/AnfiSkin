@@ -16,4 +16,3 @@ export function normalizePhone(raw) {
   return /^01[3-9]\d{8}$/.test(digits) ? digits : null;
 }
 
-export const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];

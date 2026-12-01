@@ -11,7 +11,7 @@ import { Community, How, Ritual } from './components/Story';
 import { CartDrawer, Footer, Plan, Reviews, Toast } from './components/Bottom';
 import ProductPage from './components/ProductPage';
 import Checkout from './components/Checkout';
-import { AccountPage, AdminPage } from './components/Account';
+import { AccountPage } from './components/Account';
 import { initGlobal, initHome } from './motion';
 
 const HOME_TITLE = 'AnfiSkin — Skincare for a Radiant Ritual';
@@ -41,7 +41,7 @@ function Home() {
 function Pages() {
   const { path } = useRouter();
   const productId = matchProduct(path);
-  const route = productId ? 'product' : { '/checkout': 'checkout', '/account': 'account', '/admin': 'admin' }[path.replace(/\/$/, '') || '/'] || 'home';
+  const route = productId ? 'product' : { '/checkout': 'checkout', '/account': 'account' }[path.replace(/\/$/, '') || '/'] || 'home';
 
   useEffect(() => {
     initGlobal({ isHome: route === 'home' });
@@ -58,9 +58,8 @@ function Pages() {
         {route === 'product' && <ProductPage id={productId} />}
         {route === 'checkout' && <Checkout />}
         {route === 'account' && <AccountPage />}
-        {route === 'admin' && <AdminPage />}
         {route === 'home' && <Home />}
-        {route !== 'admin' && <Footer />}
+        <Footer />
       </main>
       <CartDrawer />
       <Toast />

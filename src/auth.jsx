@@ -1,110 +1,149 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-// Public values only. NEXT_PUBLIC_* come from the Vercel Supabase integration; VITE_* from .env.local.
-const env = import.meta.env;
-const url = env.NEXT_PUBLIC_SUPABASE_URL || env.VITE_SUPABASE_URL;
-const anonKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
-const configured = !!(url && anonKey);
+/**
+ * "Sign in with Google" (Google Identity Services), no backend session needed:
+ * Google gives us a signed ID token, which the server verifies on every order.
+ * Returning customers are signed back in automatically by Google One Tap.
+ */
+const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const PROFILE_KEY = 'anfiskin_user';
+const TOKEN_KEY = 'anfiskin_gtoken';
 
-// The Supabase library is loaded as its own chunk so it never delays the first paint.
-let clientPromise;
-const getClient = () =>
-  (clientPromise ||= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } })
-  ));
+const store = {
+  get(k, s = localStorage) { try { return JSON.parse(s.getItem(k)); } catch { return null; } },
+  set(k, v, s = localStorage) { try { v == null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+};
 
-// Pages that need the session right away; elsewhere the client loads when the browser is idle.
-const needsAuthNow = () => /^\/(checkout|account|admin)/.test(location.pathname) || /access_token=|[?&]code=/.test(location.href);
+/** Reads (does not verify) the payload of a Google ID token, for display only. */
+function decode(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  } catch {
+    return null;
+  }
+}
+const fresh = (t) => !!t && t.exp * 1000 > Date.now() + 60_000;
+
+let gisPromise;
+function loadGoogle() {
+  return (gisPromise ||= new Promise((resolve, reject) => {
+    if (window.google?.accounts?.id) return resolve(window.google);
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => (window.google?.accounts?.id ? resolve(window.google) : reject(new Error('Google sign-in failed to load')));
+    s.onerror = () => reject(new Error('Google sign-in failed to load. Check your connection.'));
+    document.head.appendChild(s);
+  }));
+}
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(configured);
-  // Which sign-in methods are switched on in Supabase (so we never show a button that errors).
-  const [providers, setProviders] = useState({ google: false, email: true });
+  const [user, setUser] = useState(() => store.get(PROFILE_KEY));
+  const [token, setToken] = useState(() => {
+    const t = store.get(TOKEN_KEY, sessionStorage);
+    return fresh(t) ? t : null;
+  });
+  const [error, setError] = useState('');
+  const ready = useRef(null);
 
-  useEffect(() => {
-    if (!configured) return;
-    fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((s) => s?.external && setProviders({ google: !!s.external.google, email: s.external.email !== false }))
-      .catch(() => {});
+  const onCredential = useCallback(({ credential }) => {
+    const p = decode(credential);
+    if (!p?.email) return setError('Google sign-in did not return an email address.');
+    const profile = { email: p.email, name: p.name || '', picture: p.picture || '' };
+    const t = { credential, exp: p.exp };
+    store.set(PROFILE_KEY, profile);
+    store.set(TOKEN_KEY, t, sessionStorage);
+    setUser(profile);
+    setToken(t);
+    setError('');
   }, []);
 
-  useEffect(() => {
-    if (!configured) return;
-    let sub;
-    let cancelled = false;
-    const start = () =>
-      getClient().then((supabase) => {
-        if (cancelled) return;
-        supabase.auth.getSession().then(({ data }) => {
-          setSession(data.session);
-          setLoading(false);
-        });
-        sub = supabase.auth.onAuthStateChange((_e, s) => setSession(s)).data.subscription;
+  /** Loads Google's script and initialises it once. */
+  const init = useCallback(() => {
+    if (!CLIENT_ID) return Promise.reject(new Error('Sign-in is not set up yet.'));
+    return (ready.current ||= loadGoogle().then((google) => {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: onCredential,
+        auto_select: true, // returning customers are signed in without a click
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true,
+        itp_support: true,
       });
-    let idle;
-    if (needsAuthNow()) start();
-    else idle = (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(start);
-    return () => {
-      cancelled = true;
-      sub?.unsubscribe();
-      if (idle && window.cancelIdleCallback) cancelIdleCallback(idle);
-    };
+      return google;
+    }));
+  }, [onCredential]);
+
+  // Drop the token when it expires (Google ID tokens last about an hour).
+  useEffect(() => {
+    if (!token) return;
+    const ms = token.exp * 1000 - Date.now() - 60_000;
+    const id = setTimeout(() => setToken(null), Math.max(0, ms));
+    return () => clearTimeout(id);
+  }, [token]);
+
+  /** Renders Google's official button into `el`. */
+  const renderButton = useCallback(
+    (el) =>
+      init()
+        .then((google) => {
+          if (!el) return;
+          el.innerHTML = '';
+          google.accounts.id.renderButton(el, {
+            type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left',
+            width: Math.min(400, Math.max(220, el.clientWidth || 320)),
+          });
+        })
+        .catch((e) => setError(e.message)),
+    [init]
+  );
+
+  /** Shows Google One Tap; with auto_select a returning customer is signed in silently. */
+  const prompt = useCallback(() => init().then((g) => g.accounts.id.prompt()).catch(() => {}), [init]);
+
+  const signOut = useCallback(() => {
+    window.google?.accounts?.id?.disableAutoSelect();
+    store.set(PROFILE_KEY, null);
+    store.set(TOKEN_KEY, null, sessionStorage);
+    setUser(null);
+    setToken(null);
   }, []);
 
-  const back = (path) => `${location.origin}${path || location.pathname}`;
-
-  const signInWithGoogle = useCallback(async (path) => {
-    const { error } = await (await getClient()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back(path) } });
-    if (error) throw error;
-  }, []);
-
-  const signInWithEmail = useCallback(async (email, path) => {
-    const { error } = await (await getClient()).auth.signInWithOtp({ email, options: { emailRedirectTo: back(path) } });
-    if (error) throw error;
-  }, []);
-
-  const signOut = useCallback(async () => (await getClient()).auth.signOut(), []);
-
-  /** fetch() with the signed-in user's token; returns parsed JSON or throws with the server's message. */
+  /** fetch() with the Google ID token; returns parsed JSON or throws with the server's message. */
   const api = useCallback(async (path, { method = 'GET', body } = {}) => {
-    const { data } = await (await getClient()).auth.getSession();
     const res = await fetch(path, {
       method,
-      headers: {
-        'content-type': 'application/json',
-        ...(data.session ? { authorization: `Bearer ${data.session.access_token}` } : {}),
-      },
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token.credential}` } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     const out = await res.json().catch(() => ({}));
+    if (res.status === 401 && out.reauth) {
+      store.set(TOKEN_KEY, null, sessionStorage);
+      setToken(null);
+    }
     if (!res.ok) throw Object.assign(new Error(out.error || 'Something went wrong. Please try again.'), { status: res.status, fields: out.fields });
     return out;
-  }, []);
+  }, [token]);
 
   const value = useMemo(
     () => ({
-      configured,
-      providers,
-      loading,
-      session,
-      user: session?.user ?? null,
-      signInWithGoogle,
-      signInWithEmail,
+      configured: !!CLIENT_ID,
+      user,
+      signedIn: !!user && fresh(token),
+      error,
+      renderButton,
+      prompt,
       signOut,
       api,
-      saveProfile: async (data) => (await getClient()).auth.updateUser({ data }),
     }),
-    [providers, loading, session, signInWithGoogle, signInWithEmail, signOut, api]
+    [user, token, error, renderButton, prompt, signOut, api]
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 
 export const useAuth = () => useContext(AuthCtx);
-
-export const displayName = (user) =>
-  user?.user_metadata?.full_name || user?.user_metadata?.name || user?.user_metadata?.shipping?.name || user?.email?.split('@')[0] || '';
+export const displayName = (user) => user?.name || user?.email?.split('@')[0] || '';

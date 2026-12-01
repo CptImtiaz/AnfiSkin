@@ -22,31 +22,38 @@ npm run build    # production build in dist/
 10. **Reviews**, **newsletter** and **footer**.
 11. **Product pages** at `/products/<id>`: an image gallery (swipeable on phones), quantity and add-to-bag, ingredient and how-to-use sections, "complete the ritual" suggestions, reviews and a sticky add-to-bag bar on mobile.
 12. **Cart drawer**: quantities, a free-delivery progress bar, an upsell and a link to checkout. The bag is saved in localStorage.
-13. **Checkout** (`/checkout`): sign in with Google or an emailed link, then enter delivery details (division, district, area, address) and choose inside or outside Dhaka delivery. Payment is **cash on delivery** only. Delivery details are remembered for next time.
-14. **My account** (`/account`): the customer's orders and their status.
-15. **Orders admin** (`/admin`): for emails listed in `ADMIN_EMAILS`. Shows new orders, cash to collect, and lets you change each order's status (pending → confirmed → shipped → delivered, or cancelled).
+13. **Checkout** (`/checkout`): sign in with Google, then enter delivery details (division, district, area, address) and choose inside or outside Dhaka delivery. Payment is **cash on delivery** only. Delivery details are remembered for next time.
+14. **My account** (`/account`): Google profile, sign out, and orders placed from this device.
 
 Prices are in Bangladeshi taka. Delivery is ৳70 inside Dhaka and ৳130 outside, free over ৳3,000 (set in `src/data.js`).
 
 All brand, product, press and reviewer names are invented. Reduced-motion preferences turn off the preloader, the scroll-pinned slides and the looping animations.
 
-## Setting up ordering (Supabase)
+## Setting up ordering (Google sign-in + Google Sheet)
 
-Login and orders use [Supabase](https://supabase.com), connected through the **Vercel Supabase integration** (Vercel → Storage). The integration provides every key the site needs (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `POSTGRES_URL_NON_POOLING`, …) and keeps them in sync.
+There is no database yet. Customers sign in with Google, and each order is checked on the server and added as a row to a Google Sheet you own.
 
-- **Database:** every build runs `scripts/migrate.mjs`, which applies `supabase/schema.sql` (idempotent) to the connected database. Nothing to run by hand.
-- **Admin access:** add `ADMIN_EMAILS` (comma-separated) in Vercel → Settings → Environment Variables.
-- **Sign-in redirects:** in Supabase → Authentication → URL Configuration, set *Site URL* to the live address and add the preview pattern (`https://anfiskin-*-<team>.vercel.app/**`) under *Redirect URLs*.
-- **Google login:** Supabase → Authentication → Sign In / Providers → Google, with a Google OAuth client ID and secret.
-- **Email:** the built-in sender is heavily rate-limited; add your own SMTP under Authentication → Emails before launch.
+**1. Google sign-in.** In [Google Cloud Console](https://console.cloud.google.com) → APIs & Services:
+- *OAuth consent screen*: External, app name, support email, then **Publish app** (in "Testing" mode only 100 listed test users can sign in).
+- *Credentials → Create credentials → OAuth client ID → Web application*. Under **Authorized JavaScript origins** add the live address, the preview address and `http://localhost:5173`. No redirect URI is needed.
+- Put the Client ID in Vercel as `VITE_GOOGLE_CLIENT_ID`. It is public; no client secret is used.
 
-Orders are saved only by the server functions in `api/`. They recalculate every price, so totals can't be changed from the browser. The table has Row Level Security on and no browser access.
+**2. Orders sheet.**
+- Create a Google Sheet, open **Extensions → Apps Script**, paste `docs/apps-script.gs`, and set `TOKEN` to a long random text.
+- **Deploy → New deployment → Web app**, *Execute as: Me*, *Who has access: Anyone*. Authorise it, then copy the web app URL.
+- In Vercel add `ORDERS_SHEET_URL` (the web app URL) and `ORDERS_SHEET_TOKEN` (the same random text, type *Sensitive*), then redeploy.
 
-For local development, copy `.env.example` to `.env.local`, fill it in, and run `npm run dev`. The `/api` functions run inside the dev server.
+Each order becomes a row with order ID, Dhaka time, status, customer details, items and totals. Change the *Status* column as you call, ship and deliver.
+
+How it stays safe: the browser sends Google's signed ID token with each order, and `api/orders.js` verifies it against Google's keys and this site's Client ID. Prices and delivery are recalculated on the server. The sheet only accepts requests carrying `ORDERS_SHEET_TOKEN`.
+
+"My account" shows the customer's Google profile and the orders placed from that device. Saved delivery details are kept on the device.
+
+For local development, copy `.env.example` to `.env.local` and run `npm run dev`. The `/api` functions run inside the dev server.
 
 ## Media and performance
 
-Photos are pre-cut from the generated image sheets into one WebP per photo at 480 and 960 px (`public/img`, made by `scripts/cut-images.py`) and lazy-loaded with `srcset`. Category videos are compressed 720p H.264 files in `public/video`, each with a poster image. They load only when scrolled near and pause off-screen. The Supabase library loads as a separate chunk. The home page downloads about 0.6 MB on first view. `vercel.json` sets long cache headers and the rewrites that make page URLs work.
+Photos are pre-cut from the generated image sheets into one WebP per photo at 480 and 960 px (`public/img`, made by `scripts/cut-images.py`) and lazy-loaded with `srcset`. Category videos are compressed 720p H.264 files in `public/video`, each with a poster image. They load only when scrolled near and pause off-screen. The home page downloads about 0.6 MB on first view. `vercel.json` sets long cache headers and the rewrites that make page URLs work.
 
 To regenerate the images after changing the sheets:
 

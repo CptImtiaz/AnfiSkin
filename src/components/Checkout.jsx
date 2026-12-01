@@ -4,9 +4,13 @@ import { useCart } from '../cart';
 import { byId, DELIVERY, deliveryFee, FREE_SHIPPING, tk } from '../data';
 import { DIVISIONS, normalizePhone } from '../bd';
 import Ph from './Ph';
-import { SignIn } from './Account';
+import { SignIn, localOrders } from './Account';
 
 const LAST = 'anfiskin_last_order';
+const SHIPPING = 'anfiskin_shipping';
+const savedShipping = () => {
+  try { return JSON.parse(localStorage.getItem(SHIPPING)) || {}; } catch { return {}; }
+};
 
 function Field({ id, label, error, hint, children }) {
   return (
@@ -68,7 +72,7 @@ function Confirmation({ order }) {
 }
 
 export default function Checkout() {
-  const { configured, loading, user, api, saveProfile } = useAuth();
+  const { configured, user, signedIn, api } = useAuth();
   const { lines, subtotal, clear } = useCart();
   const [placed, setPlaced] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(LAST)); } catch { return null; }
@@ -85,10 +89,10 @@ export default function Checkout() {
     };
   }, []);
 
-  // Prefill from the account: saved delivery details, or the Google name.
+  // Prefill: delivery details saved on this device, or the Google name.
   useEffect(() => {
     if (!user) return;
-    const saved = user.user_metadata?.shipping || {};
+    const saved = savedShipping();
     setForm((f) => ({ ...f, name: f.name || saved.name || displayName(user), ...Object.fromEntries(Object.entries(saved).filter(([k]) => !f[k])) }));
     if (saved.zone) setZone(saved.zone);
   }, [user]);
@@ -143,7 +147,8 @@ export default function Checkout() {
     const { note, website, ...customer } = form;
     try {
       const { order } = await api('/api/orders', { method: 'POST', body: { customer, zone, note, website, items: lines } });
-      saveProfile({ shipping: { ...customer, phone: normalizePhone(customer.phone), zone } }).catch(() => {});
+      try { localStorage.setItem(SHIPPING, JSON.stringify({ ...customer, phone: normalizePhone(customer.phone), zone })); } catch { /* ignore */ }
+      localOrders.add(order);
       try { sessionStorage.setItem(LAST, JSON.stringify(order)); } catch { /* ignore */ }
       clear();
       setPlaced(order);
@@ -166,10 +171,11 @@ export default function Checkout() {
       <h1 className="sec__title">Checkout</h1>
       <div className="co__grid">
         <div className="co__main">
-          {!configured || (!loading && !user) ? (
-            <SignIn next="/checkout" title="1. Sign in" intro="Sign in so you can track your order and check out faster next time." />
-          ) : loading ? (
-            <p className="u-fonts-64">Loading…</p>
+          {!configured || !signedIn ? (
+            <>
+              {status.error && <p className="field__error co__err" role="alert">{status.error}</p>}
+              <SignIn title="1. Sign in with Google" intro="Sign in to place your order. Your details are saved for faster checkout next time." />
+            </>
           ) : (
             <form className="co__form" onSubmit={submit} noValidate>
               <div className="co__signed u-small-text-1 u-fonts-64">Signed in as <b>{user.email}</b></div>
@@ -244,7 +250,7 @@ export default function Checkout() {
             </form>
           )}
         </div>
-        <Summary lines={lines} subtotal={subtotal} delivery={delivery} zoneLabel={user ? zoneLabel : ''} />
+        <Summary lines={lines} subtotal={subtotal} delivery={delivery} zoneLabel={signedIn ? zoneLabel : ''} />
       </div>
     </section>
   );
