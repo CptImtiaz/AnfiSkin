@@ -74,7 +74,7 @@ export function Hero() {
           </h1>
           <div className="hero__cta" data-hero-cta>
             <a href="/#shop" className="pill" hover-stagger-wrap="" style={{ pointerEvents: 'auto' }}>
-              <div className="u-btn" hover-stagger="">Shop best sellers</div>
+              <div className="u-btn" hover-stagger="">Shop all products</div>
             </a>
             <a href="/#plan" className="pill ghost" style={{ pointerEvents: 'auto' }}>Take the quiz</a>
           </div>

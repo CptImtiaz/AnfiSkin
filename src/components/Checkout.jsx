@@ -116,7 +116,7 @@ export default function Checkout() {
     return (
       <section className="co co--empty">
         <h1 className="sec__title">Your bag is <span className="it">empty.</span></h1>
-        <a href="/#shop" className="pill">Shop best sellers</a>
+        <a href="/shop" className="pill">Shop all products</a>
       </section>
     );
   }

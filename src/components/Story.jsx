@@ -135,7 +135,7 @@ const STEPS = [
   {
     cls: 's1', h: <>Step one,<br />gently <span className="it">cleanse.</span></>, n: '01',
     b: [['Low-foam gel', 'Lifts sunscreen and makeup / without stripping the barrier.'], ['pH balanced 5.5', 'Leaves skin soft, never tight, / morning and night.']],
-    cards: [{ img: 'styled:1', w: 1, cap: 'velvet-gel' }, { img: 'base:1', pick: 1, chip: 'Best seller' }, { img: 'life:0', fy: 0.3 }, { img: 'ringa:2' }],
+    cards: [{ img: 'styled:1', w: 1, cap: 'velvet-gel' }, { img: 'base:1', pick: 1, chip: 'Most loved' }, { img: 'life:0', fy: 0.3 }, { img: 'ringa:2' }],
   },
   {
     cls: 's2', h: <>Then treat with<br />a <span className="it">serum.</span></>, n: '02',

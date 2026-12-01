@@ -244,7 +244,7 @@ export function CartDrawer() {
           <div className="cart__empty">
             <span style={{ width: '2.5rem', display: 'inline-flex' }}><Bag /></span>
             <p>Your bag is empty, but your glow doesn’t have to be.</p>
-            <a href="/#shop" className="pill" onClick={() => setOpen(false)}>Shop best sellers</a>
+            <a href="/shop" className="pill" onClick={() => setOpen(false)}>Shop all products</a>
           </div>
         ) : (
           <>

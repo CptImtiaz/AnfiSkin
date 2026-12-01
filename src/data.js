@@ -4,7 +4,7 @@ export const PRODUCTS = [
     id: 'radiance-serum', cat: 'Serums', concerns: ['glow', 'pores'], name: 'Radiance dropper serum', label: 'Illuminate', sub: 'Niacinamide 10%', price: 1450, size: '30 ml', rating: 4.9, reviews: 1284,
     img: 'base:0', alt: 'styled:0', gallery: ['base:0', 'styled:0', 'studio:3', 'styled2:0', 'ringb:2'],
     short: 'A weightless serum that refines pores, fades dullness and leaves a lit-from-within glow.',
-    desc: 'Our best seller pairs 10% niacinamide with lilac-flower extract to visibly even tone, minimise the look of pores and boost radiance in four weeks. The water-light texture sinks in within seconds, so it layers under everything.',
+    desc: 'Our signature serum pairs 10% niacinamide with lilac-flower extract to visibly even tone, minimise the look of pores and boost radiance in four weeks. The water-light texture sinks in within seconds, so it layers under everything.',
     ingredients: [['Niacinamide 10%', 'Refines pores and evens tone'], ['Lilac flower extract', 'Antioxidant, brightening'], ['Panthenol', 'Soothes and hydrates'], ['Zinc PCA', 'Balances shine']],
     how: 'Morning and night, press three drops into clean skin before moisturiser. Patch test first if your skin is sensitive.',
     tags: ['Vegan', 'Fragrance-free', 'Non-comedogenic'],
@@ -40,7 +40,7 @@ export const PRODUCTS = [
 
 export const SETS = [
   {
-    id: 'glow-ritual', cat: 'Sets', concerns: ['glow', 'dryness', 'pores'], name: 'Full glow ritual set', label: 'Bestseller set', sub: 'Serum · gel · cream', price: 3650, compare: 4050, size: '3 pieces', rating: 4.9, reviews: 488,
+    id: 'glow-ritual', cat: 'Sets', concerns: ['glow', 'dryness', 'pores'], name: 'Full glow ritual set', label: 'Signature set', sub: 'Serum · gel · cream', price: 3650, compare: 4050, size: '3 pieces', rating: 4.9, reviews: 488,
     img: 'prod:0', alt: 'ringa:0', gallery: ['prod:0', 'ringa:0', 'base:0', 'base:1', 'base:4'],
     short: 'The complete AnfiSkin routine in one box: cleanse, treat and hydrate.',
     desc: 'Our three hero formulas, full size, built to layer. Saves ৳400 compared with buying them separately and arrives in a recyclable gift box.',
