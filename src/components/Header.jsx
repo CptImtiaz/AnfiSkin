@@ -49,7 +49,7 @@ export default function Header() {
             <Bag />
             {count > 0 && <span ref={countRef} className="bag-count">{count}</span>}
           </button>
-          <a href="/#shop" className="pill is-header-btn cta" hover-stagger-wrap="">
+          <a href="/shop" className="pill is-header-btn cta" hover-stagger-wrap="">
             <div className="u-btn" hover-stagger="">Shop now</div>
           </a>
         </div>
@@ -61,6 +61,7 @@ export default function Header() {
             <div className="menu__item">
               <div className="u-small-text-1 u-fonts-50">Shop</div>
               <div className="menu__links">
+                <a href="/shop" className="u-title-3" hover-stagger="">All products</a>
                 <a href="/#shop" className="u-title-3" hover-stagger="">Best sellers</a>
                 <a href="/#categories" className="u-title-3" hover-stagger="">Categories</a>
                 <a href="/#ritual" className="u-title-3" hover-stagger="">The ritual</a>
@@ -85,7 +86,7 @@ export default function Header() {
               </div>
             </div>
             <div className="menu__item is-auth">
-              <a href="/#shop" className="pill" hover-stagger-wrap="">
+              <a href="/shop" className="pill" hover-stagger-wrap="">
                 <div className="u-btn" hover-stagger="">Shop now</div>
               </a>
             </div>

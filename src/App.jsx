@@ -10,6 +10,7 @@ import Categories from './components/Categories';
 import { Community, How, Ritual } from './components/Story';
 import { CartDrawer, Footer, Plan, Reviews, Toast } from './components/Bottom';
 import ProductPage from './components/ProductPage';
+import ShopAll from './components/ShopAll';
 import Checkout from './components/Checkout';
 import { AccountPage } from './components/Account';
 import { PrivacyPage, TermsPage } from './components/Legal';
@@ -40,9 +41,9 @@ function Home() {
 }
 
 function Pages() {
-  const { path } = useRouter();
+  const { path, search } = useRouter();
   const productId = matchProduct(path);
-  const route = productId ? 'product' : { '/checkout': 'checkout', '/account': 'account', '/privacy': 'privacy', '/terms': 'terms' }[path.replace(/\/$/, '') || '/'] || 'home';
+  const route = productId ? 'product' : { '/shop': 'shop', '/checkout': 'checkout', '/account': 'account', '/privacy': 'privacy', '/terms': 'terms' }[path.replace(/\/$/, '') || '/'] || 'home';
 
   useEffect(() => {
     initGlobal({ isHome: route === 'home' });
@@ -55,8 +56,9 @@ function Pages() {
       <Sprite />
       <Preloader />
       <Header />
-      <main className="page" key={productId || route}>
+      <main className="page" key={productId || (route === 'shop' ? `shop${search || ''}` : route)}>
         {route === 'product' && <ProductPage id={productId} />}
+        {route === 'shop' && <ShopAll />}
         {route === 'checkout' && <Checkout />}
         {route === 'account' && <AccountPage />}
         {route === 'privacy' && <PrivacyPage />}

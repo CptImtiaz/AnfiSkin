@@ -54,7 +54,7 @@ export default function Categories() {
             >
               {c.name}
             </h2>
-            <a href="/#shop" className="btn-primary relative z-10 mt-auto px-8 py-3 bg-white text-black rounded-full text-sm no-underline">
+            <a href="/shop" className="btn-primary relative z-10 mt-auto px-8 py-3 bg-white text-black rounded-full text-sm no-underline">
               shop {c.name}
             </a>
           </div>

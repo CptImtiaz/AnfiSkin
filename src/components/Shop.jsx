@@ -62,6 +62,9 @@ export default function Shop() {
       <div className="shop-grid swap" key={tab} role="tabpanel">
         {items.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
+      <div className="shop-more">
+        <a href="/shop" className="pill ghost">View all products →</a>
+      </div>
       <div className="perks">
         <div className="perk"><Truck /> Free delivery over ৳3,000</div>
         <div className="perk"><Refresh /> Cash on delivery</div>

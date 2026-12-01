@@ -28,7 +28,7 @@ export function Router({ children }) {
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       e.preventDefault();
-      navigate(url.pathname + url.hash);
+      navigate(url.pathname + url.search + url.hash);
     };
     document.addEventListener('click', onClick);
     return () => {
@@ -39,14 +39,14 @@ export function Router({ children }) {
 
   function navigate(to) {
     const url = new URL(to, location.href);
-    if (url.pathname === location.pathname) {
-      if (url.hash !== location.hash) history.pushState(null, '', url.pathname + url.hash);
+    if (url.pathname === location.pathname && url.search === location.search) {
+      if (url.hash !== location.hash) history.pushState(null, '', url.pathname + url.search + url.hash);
       scrollToHash(url.hash, true);
       return;
     }
-    history.pushState(null, '', url.pathname + url.hash);
+    history.pushState(null, '', url.pathname + url.search + url.hash);
     pending.current = url.hash;
-    setLoc((l) => ({ path: url.pathname, hash: url.hash, n: l.n + 1 }));
+    setLoc((l) => ({ path: url.pathname, search: url.search, hash: url.hash, n: l.n + 1 }));
   }
 
   // After a page change, land on the requested section (or the top).
@@ -57,7 +57,7 @@ export function Router({ children }) {
     scrollToHash(hash, false);
   }, [loc]);
 
-  return <RouterCtx.Provider value={{ path: loc.path, navigate }}>{children}</RouterCtx.Provider>;
+  return <RouterCtx.Provider value={{ path: loc.path, search: loc.search ?? location.search, navigate }}>{children}</RouterCtx.Provider>;
 }
 
 export const useRouter = () => useContext(RouterCtx);
