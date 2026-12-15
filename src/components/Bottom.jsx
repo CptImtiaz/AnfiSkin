@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ALL, byId, tk, FREE_SHIPPING, DELIVERY } from '../data';
 import { useCart } from '../cart';
 import Ph from './Ph';
+import { CONTACT, phoneUrl, whatsappUrl } from '../contact';
 import { Bag, Chat, Close, Doctor, Leaf, Truck, Use } from './Icons';
 
 /* ---------- Skin quiz ---------- */
@@ -159,55 +160,111 @@ export function Reviews() {
 }
 
 /* ---------- Footer ---------- */
+const FI = {
+  wa: <path fill="currentColor" d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5zm0 17.1a7.7 7.7 0 0 1-3.9-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 1 1 12 19.6zm4.3-5.8c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.3 6.3 0 0 1-3.1-2.7c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.6 2.6 0 0 0-.8 1.9 4.5 4.5 0 0 0 .9 2.4 10.3 10.3 0 0 0 4 3.5c1.5.6 2 .7 2.8.6a2.3 2.3 0 0 0 1.5-1.1 1.9 1.9 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3z" />,
+  instagram: <g fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" /></g>,
+  facebook: <path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z" />,
+  tiktok: <path fill="currentColor" d="M16.6 3c.3 2 1.6 3.4 3.4 3.6v3c-1.3 0-2.5-.4-3.4-1v6.2A5.2 5.2 0 1 1 11.4 9.6v3.1a2.2 2.2 0 1 0 2.2 2.2V3z" />,
+  youtube: <path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z" />,
+  cash: <g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /></g>,
+  truck: <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7" /><circle cx="6" cy="17.5" r="1.7" /><circle cx="17" cy="17.5" r="1.7" /></g>,
+  ret: <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" /></g>,
+};
+const FIcon = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{FI[n]}</svg>;
+
+const PROMISES = [
+  ['cash', 'Cash on delivery'],
+  ['truck', 'All 64 districts'],
+  [null, `Free delivery over ${tk(FREE_SHIPPING)}`],
+  ['ret', '7-day returns'],
+  [null, 'Vegan & cruelty-free'],
+];
+
+const FOOT_LINKS = [
+  ['Shop', [['All products', '/shop'], ['Serums', '/shop?category=Serums'], ['Moisturisers', '/shop?category=Moisturisers'], ['Sets', '/shop?category=Sets']]],
+  ['Help', [['Delivery', '/terms'], ['Returns', '/terms'], ['Track my order', '/account'], ['Privacy', '/privacy']]],
+  ['Company', [['Our story', '/#how'], ['Ingredients', '/#how'], ['Reviews', '/#reviews']]],
+];
+
+const SOCIAL = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
+
 export function Footer() {
   const { notify } = useCart();
   const [email, setEmail] = useState('');
+  const [openCol, setOpenCol] = useState('');
+  const ribbon = (hidden) => (
+    <div className="ffoot__track" aria-hidden={hidden || undefined}>
+      {PROMISES.map(([ic, t]) => (
+        <span key={t} className="ffoot__promise">{ic && <FIcon n={ic} />}{t}<i aria-hidden="true">✦</i></span>
+      ))}
+    </div>
+  );
   return (
-    <footer id="footer" className="foot">
-      <div className="foot__news">
-        <h2 className="sec__title foot__title">
-          New launches and offers,
-          <br />
-          in your <span className="it">inbox.</span>
-        </h2>
-        <form
-          className="foot__form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            notify('Thanks! You’re on the list.');
-            setEmail('');
-          }}
-        >
-          <label htmlFor="news" className="sr-only">Email address</label>
-          <input id="news" type="email" required placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="pill" type="submit">Subscribe</button>
-        </form>
-      </div>
-      <div className="foot__cols">
-        <div>
-          <a href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '.6rem', fontSize: '1.45rem', fontWeight: 500, letterSpacing: '-.04rem' }}>
-            <Use id="logo" className="foot__logo" />
-            AnfiSkin
-          </a>
-          <p className="u-fonts-64" style={{ marginTop: '1rem', maxWidth: '20rem', fontSize: '.95rem', lineHeight: 1.45 }}>
-            Simple skincare made for Bangladeshi weather. Vegan, cruelty-free, and cash on delivery anywhere in the country.
-          </p>
-        </div>
-        {[
-          ['Shop', [['All products', '/shop'], ['Serums', '/shop?category=Serums'], ['Moisturisers', '/shop?category=Moisturisers'], ['Sets', '/shop?category=Sets']]],
-          ['Help', [['Delivery', '/terms'], ['Returns', '/terms'], ['Privacy', '/privacy'], ['My account', '/account']]],
-          ['Company', [['Our story', '/#how'], ['Ingredients', '/#how'], ['Reviews', '/#reviews'], ['Journal', '#footer']]],
-        ].map(([t, ls]) => (
-          <div key={t}>
-            <div className="u-small-text-1 u-fonts-50">{t}</div>
-            <ul>{ls.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
+    <footer id="footer" className="ffoot">
+      <div className="ffoot__ribbon">{ribbon(false)}{ribbon(true)}</div>
+      <div className="ffoot__card">
+        <div className="ffoot__glow" aria-hidden="true" />
+        <div className="ffoot__top">
+          <div className="ffoot__talk">
+            <a href="/" className="ffoot__brand"><Use id="logo" className="foot__logo" />AnfiSkin</a>
+            <h2 className="ffoot__title">Questions about your skin? We're a <span className="it">message</span> away.</h2>
+            <p className="ffoot__sub">Real people answer, {CONTACT.hours}.</p>
+            <div className="ffoot__btns">
+              <a className="pill ffoot__wa" href={whatsappUrl()} target={CONTACT.whatsapp ? '_blank' : undefined} rel="noopener noreferrer">
+                <FIcon n="wa" />WhatsApp
+              </a>
+              <a className="pill ffoot__ghost" href={phoneUrl()}>Call us</a>
+            </div>
           </div>
-        ))}
-      </div>
-      <div className="foot__big" aria-hidden="true">anfi<span className="it">skin</span></div>
-      <div className="foot__legal u-small-text-1 u-fonts-50">
-        <span>© <span data-current-year>2026</span> AnfiSkin. All rights reserved.</span>
-        <span><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></span>
+          <form
+            className="ffoot__news"
+            onSubmit={(e) => {
+              e.preventDefault();
+              notify('Thanks! You’re on the list.');
+              setEmail('');
+            }}
+          >
+            <b>Get new launches first</b>
+            <p>Restocks, new products and Eid offers. One email a month.</p>
+            <div className="ffoot__row">
+              <label htmlFor="news" className="sr-only">Email address</label>
+              <input id="news" type="email" required placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <button className="pill" type="submit">Join</button>
+            </div>
+            <small>No spam. Unsubscribe any time.</small>
+          </form>
+        </div>
+
+        <div className="ffoot__cols">
+          {FOOT_LINKS.map(([t, ls]) => {
+            const open = openCol === t;
+            return (
+              <div key={t} className={`ffoot__col ${open ? 'open' : ''}`}>
+                <button type="button" className="ffoot__h" aria-expanded={open} onClick={() => setOpenCol(open ? '' : t)}>
+                  {t}<i aria-hidden="true">{open ? '–' : '+'}</i>
+                </button>
+                <ul>{ls.map(([l, h]) => <li key={l}><a href={h}>{l}</a></li>)}</ul>
+              </div>
+            );
+          })}
+          <div className="ffoot__col ffoot__follow">
+            <div className="ffoot__h ffoot__h--static">Follow us</div>
+            <p>{CONTACT.city}<br /><span>Cash on delivery nationwide</span></p>
+            <div className="ffoot__soc">
+              {SOCIAL.map(([k, label]) => (
+                <a key={k} href={CONTACT.social[k] || '#footer'} aria-label={label} target={CONTACT.social[k] ? '_blank' : undefined} rel="noopener noreferrer">
+                  <FIcon n={k} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="ffoot__legal">
+          <span>© <span data-current-year>2026</span> AnfiSkin. All rights reserved.</span>
+          <span className="ffoot__lg"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a></span>
+        </div>
+        <div className="ffoot__word" aria-hidden="true">anfi<span className="it">skin</span></div>
       </div>
     </footer>
   );
