@@ -93,7 +93,6 @@ function reset(){
  <p>Take a selfie, explore nine experimental skin scores and rate your radiance. Your answers guide your daily routine.</p>
  <p>Face a window in even light. Fill the frame with one face, keep hair off your forehead and turn off filters.</p>
  <button onclick="camera()">Take a selfie</button><button onclick="input.click()">Upload a photo</button>
- <p><a href="#" onclick="quiz();return false">Continue without a photo</a></p>
  <details><summary>What does this check?</summary>We locate a face and compare light and contrast in three areas. You describe ten skin concerns. We also estimate nine experimental visual scores locally. Only your answers guide the routine. Photos are processed locally. Use your own photo with permission.</details>
  ${location.href.split(/[?#]/)[0]==='https://anfiskin.vercel.app/skin-scan.html'?'<details><summary>Continue on your phone</summary><img width="175" alt="Scan to open AnfiSkin" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACoElEQVR4nO2bQYrkMAxFv8aGXjrQB6ij2Dcb5kh9g/gofYABe1lg82dhu1LpYrqnIRWSQYIqcPIWH4RkSXaE+I7FH9/CAeWVV1555ZVX/m+8dLOQgCoSsgXQ/sa7sKMe5TfmPUky9YecXYEEdxUAhiTJNf9sPcpvzOcRoXEyFJmqANlCAgARsXvrUf45PPluwTm/EHEyj83T0fUrvzb7YS39B8C/TULkffUo/xzekZwBcB5vODtSAgCSZW89ym/KRxERmQD5mQzhE9CLaNRWPu+rR/mN+Jafl32W8XIVxgkjNbv1Hnw0/cp/Ya358UsGdmzxC7jSknRbepKcj6Zf+c/tvr7yc7WMQcA4AUTPz6sQP5p+5T+34d88gcivhGe18GmCAKYInKEAZoT30fQr/4+8IeAKJGQLCa4AcFfhjCr8dSmQsK8e5Tfhe/KNl+uokEdBRaAC/t2ib8e76FH+OXx+6UVWFAvECZCAPr/S/ui8/K2+qoIoAJEnIbIFkSf0cM6vRfbRo/wzeAmutDGVBBi2IQdgyBl1HA3uqEf5rfjW/3J2BaPN7V3v0hgvS+1/z8a3/Cw+VSBeCEQBBK5awP22AAzFv4v2v+fkcXd475NpkdzCudkyxNL4PSF/59/mWqbeCd+7e1ziUP+ejb/51xA+md4k+fRwtK/+PSUPrq0XVBgnwZ5kOx1W/56R7/VVX5mCKIbiWa14Vgvk13LPH02/8l/YiFqybb3+FsltE17eavyekB/+TRi7rrttx1wV0erf/4L3CSBTbSm7jzaSaTexTqBf+ZV9vD85ps7FMophm3T4t2kvPcpvy3/cf1vpTJZxIadNOozON87J38+vbof8S0PUHmt9dVr+4f7kaoWHDxiOpl955ZVXXnnlz8j/AXMYw9x+AU5OAAAAAElFTkSuQmCC"><p>Start a new scan on your phone. No photo or answers transfer.</p></details>':''}`)
 }
@@ -226,7 +225,7 @@ const topics=[
  ['Dark circles','Under-eye shadows','Avoid rubbing the eyes. Keep facial products out of the eyes.']
 ]
 let ratings=[],previous=[]
-function quiz(){
+function quiz(){if(!measure)return reset()
  screen(`<b>02 / 03 &nbsp; Skin check</b><h1>How does it <i>feel?</i></h1>${measure}
  ${measure?'<small>Check that the circles sit on bare skin. Values use 0–255 image brightness. Contrast is the gap between the 10th and 90th percentiles. Light and makeup affect both. These do not measure oil or hydration.</small>':''}
  <form><label>Radiance · self-rating<br><small>How much does a dull appearance bother you?</small><select id="glow"><option>Unsure</option><option>None</option><option>Some</option><option>High</option></select></label><label>After cleansing, my skin feels<select id=feel required><option value="">Choose one</option><option>Tight</option><option>Comfortable</option><option>Oily</option><option>Mixed</option></select></label>
