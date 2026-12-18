@@ -59,7 +59,8 @@ function Quiz({ onClose }) {
                 <div className="u-fonts-64" style={{ fontSize: '.85rem', marginTop: '.2rem' }}>{result.sub} · {tk(result.price)}</div>
               </div>
             </div>
-            <div className="plan__btns">
+            <div className="plan__btns" style={{ flexWrap: 'wrap' }}>
+            <button className="pill ghost" onClick={() => window.location.assign('/skin-scan.html')}>Try a selfie check</button>
               <button className="pill" onClick={() => { add(result.id, { openCart: true }); onClose(); }}>Add to bag</button>
               <button className="pill ghost" onClick={() => setAns([])}>Start over</button>
             </div>
