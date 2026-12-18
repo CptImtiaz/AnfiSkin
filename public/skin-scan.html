@@ -48,10 +48,10 @@ function reset(){
  clearView()
  epoch++;stop();canvas.width=0;input.value=''
  screen(`<b>Private selfie scan</b><h1>Skin <i>analysis.</i></h1>
- <p>Explore nine facial views with on-device landmark detection. Five include experimental scores.</p>
+ <p>Explore 10 views of your selfie. Up to 7 include experimental scores. Your photo stays on this device.</p>
  <p>Remove glasses and face a window in even light. Fill the frame with one face, keep hair off your forehead and turn off filters.</p>
  <button onclick="camera()">Take a selfie</button><button onclick="input.click()">Upload a photo</button>
- <details><summary>What does this check?</summary>We check the forehead, cheeks, nose and under-eye areas. Colored marks show local photo contrast. The estimates are experimental and cannot measure hydration or firmness.</details>
+ <details><summary>What does this check?</summary>We check the forehead, cheeks, nose and under-eye areas. Colored marks show local photo contrast. The estimates are experimental and do not measure hydration, firmness or radiance.</details>
  ${location.href.split(/[?#]/)[0]==='https://anfiskin.vercel.app/skin-scan.html'?'<details><summary>Continue on your phone</summary><img width="175" alt="Scan to open AnfiSkin" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACoElEQVR4nO2bQYrkMAxFv8aGXjrQB6ij2Dcb5kh9g/gofYABe1lg82dhu1LpYrqnIRWSQYIqcPIWH4RkSXaE+I7FH9/CAeWVV1555ZVX/m+8dLOQgCoSsgXQ/sa7sKMe5TfmPUky9YecXYEEdxUAhiTJNf9sPcpvzOcRoXEyFJmqANlCAgARsXvrUf45PPluwTm/EHEyj83T0fUrvzb7YS39B8C/TULkffUo/xzekZwBcB5vODtSAgCSZW89ym/KRxERmQD5mQzhE9CLaNRWPu+rR/mN+Jafl32W8XIVxgkjNbv1Hnw0/cp/Ya358UsGdmzxC7jSknRbepKcj6Zf+c/tvr7yc7WMQcA4AUTPz6sQP5p+5T+34d88gcivhGe18GmCAKYInKEAZoT30fQr/4+8IeAKJGQLCa4AcFfhjCr8dSmQsK8e5Tfhe/KNl+uokEdBRaAC/t2ib8e76FH+OXx+6UVWFAvECZCAPr/S/ui8/K2+qoIoAJEnIbIFkSf0cM6vRfbRo/wzeAmutDGVBBi2IQdgyBl1HA3uqEf5rfjW/3J2BaPN7V3v0hgvS+1/z8a3/Cw+VSBeCEQBBK5awP22AAzFv4v2v+fkcXd475NpkdzCudkyxNL4PSF/59/mWqbeCd+7e1ziUP+ejb/51xA+md4k+fRwtK/+PSUPrq0XVBgnwZ5kOx1W/56R7/VVX5mCKIbiWa14Vgvk13LPH02/8l/YiFqybb3+FsltE17eavyekB/+TRi7rrttx1wV0erf/4L3CSBTbSm7jzaSaTexTqBf+ZV9vD85ps7FMophm3T4t2kvPcpvy3/cf1vpTJZxIadNOozON87J38+vbof8S0PUHmt9dVr+4f7kaoWHDxiOpl955ZVXXnnlz8j/AXMYw9x+AU5OAAAAAElFTkSuQmCC"><p>Start a new scan on your phone. No photo or answers transfer.</p></details>':''}`)
 }
 function fail(m){reset();$('#msg').textContent=m}
@@ -253,6 +253,7 @@ async function scan(img){
   if(faces.length!==1)return fail('Use a photo with one visible face, looking straight ahead.')
   const p=faces[0].map(q=>[q.x*canvas.width,q.y*canvas.height])
   shape=geometry(p)
+  shape.points=p
   shape.oval=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109].map(i=>p[i])
   shape.jaw=[p[2],p[425],p[411],...shape.oval.slice(10,27),p[187],p[205]]
   if(shape.d<90)return fail('Move closer so your face fills more of the frame.')
@@ -272,7 +273,7 @@ const host=document.createElement('div')
 host.hidden=true
 document.body.append(host)
 const ui=host.attachShadow({mode:'open'})
-ui.innerHTML="<style>:host {\n  --safe-top: env(safe-area-inset-top, 0px);\n  --safe-bottom: env(safe-area-inset-bottom, 0px);\n  --cyan: #1dd4e5;\n  --blue: #31aee8;\n  --red: #ff5948;\n  --orange: #ff981f;\n  --purple: #c36dea;\n  --pink: #ef79e4;\n  --green: #79db73;\n  --coral: #ff8b7f;\n}\n\n* { box-sizing: border-box; }\nhtml, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }\nbody {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  color: #fff;\n  -webkit-font-smoothing: antialiased;\n}\nbutton { font: inherit; }\n\n#app { width: 100%; height: 100dvh; background: #000; position: relative; overflow: hidden; }\n.screen { display: none; width: 100%; height: 100%; position: absolute; inset: 0; }\n.screen.active { display: block; }\n\n/* Camera */\n.camera-screen { background: #000; }\n#cameraVideo, #guideCanvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n#cameraVideo { transform: scaleX(-1); background: #050505; }\n#guideCanvas { transform: scaleX(-1); pointer-events: none; }\n\n.top-actions { position: absolute; right: 18px; top: calc(var(--safe-top) + 18px); z-index: 8; }\n.round-icon {\n  width: 52px; height: 52px; border-radius: 50%; border: 0;\n  background: rgba(255,255,255,.93); color: #8b8b8b; font-size: 38px; line-height: 46px;\n  box-shadow: 0 3px 20px rgba(0,0,0,.18); cursor: pointer;\n}\n\n.quality-strip {\n  position: absolute; z-index: 7; top: calc(var(--safe-top) + 84px); left: 10px; right: 10px;\n  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;\n}\n.quality-card {\n  min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center;\n  color: #fff; text-align: center; padding: 8px 4px; background: #d8494e;\n  transition: background .2s ease;\n}\n.quality-card.good { background: #18b820; }\n.quality-card.bad { background: #d8494e; }\n.quality-card.pending { background: rgba(70,70,70,.75); }\n.quality-card span { font-size: 13px; letter-spacing: .01em; }\n.quality-card strong { margin-top: 4px; font-size: 18px; font-weight: 500; }\n\n.camera-hint {\n  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 125px);\n  z-index: 7; background: rgba(0,0,0,.42); backdrop-filter: blur(9px); border-radius: 999px;\n  padding: 9px 17px; white-space: nowrap; font-size: 13px;\n}\n.capture-area {\n  position: absolute; z-index: 8; bottom: calc(var(--safe-bottom) + 22px); left: 0; right: 0;\n  display: flex; align-items: center; justify-content: center;\n}\n.capture-button {\n  width: 74px; height: 74px; padding: 5px; border-radius: 50%; border: 4px solid rgba(255,255,255,.95);\n  background: rgba(0,0,0,.22); cursor: pointer;\n}\n.capture-button span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; transition: .15s; }\n.capture-button:disabled { opacity: .36; cursor: default; }\n.capture-button:not(:disabled):active span { transform: scale(.88); }\n.upload-link {\n  position: absolute; right: 18px; color: #fff; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.35);\n  border-radius: 999px; padding: 9px 12px; font-size: 12px; cursor: pointer;\n}\n\n/* Scanning */\n.scan-screen { background: #000; }\n#scanPreview { width: 100%; height: 100%; object-fit: cover; }\n.scan-vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, transparent 32%, rgba(0,0,0,.48) 100%); }\n.scan-oval {\n  position: absolute; width: 72vw; height: 63vh; max-width: 520px; left: 50%; top: 49%; transform: translate(-50%,-50%);\n  border: 2px solid rgba(255,255,255,.65); border-radius: 50%;\n}\n.scanner-line {\n  position: absolute; left: 20%; width: 60%; height: 5px; top: 34%; z-index: 5;\n  background: #fff; border-radius: 999px; box-shadow: 0 0 11px #fff, 0 0 30px #fff, 0 0 55px rgba(255,255,255,.85);\n  animation: scan 1.45s ease-in-out infinite alternate;\n}\n@keyframes scan { from { top: 35%; opacity: .65; } to { top: 61%; opacity: 1; } }\n.scan-copy { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 48px); text-align: center; font-size: 15px; }\n.spinner { width: 28px; height: 28px; margin: 0 auto 9px; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .75s linear infinite; }\n@keyframes spin { to { transform: rotate(360deg); } }\n\n/* Results */\n.result-screen { background: #000; }\n.result-stage { position: absolute; inset: 0 0 176px 0; overflow: hidden; background: #000; }\n.result-base, .result-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.result-overlay { opacity: .66; mix-blend-mode: normal; transition: opacity .2s ease; }\n.result-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 44%, rgba(0,0,0,.18)); }\n.result-close { position: absolute; right: 17px; top: calc(var(--safe-top) + 18px); z-index: 8; }\n.info-button {\n  position: absolute; left: 21px; top: calc(var(--safe-top) + 20px); z-index: 8;\n  width: 41px; height: 41px; border: 3px solid #72c5ff; background: rgba(0,0,0,.1); color: #fff;\n  font-family: Georgia, serif; font-size: 27px; line-height: 31px; cursor: pointer;\n}\n.legend-panel { position: absolute; right: 0; top: 16%; width: 132px; height: 58%; z-index: 7; pointer-events: none; }\n.category-badge {\n  position: absolute; right: 0; top: 0; min-width: 122px; padding: 11px 12px;\n  font-size: 18px; text-align: center; background: var(--cyan); color: #fff;\n}\n.legend-bar { position: absolute; right: 26px; top: 120px; width: 34px; height: 55%; background: linear-gradient(#7bd9ff,#071263); }\n.legend-caption {\n  position: absolute; right: 14px; min-width: 82px; padding: 5px 9px; background: rgba(110,110,110,.72); color: #eee;\n  font-size: 13px; text-align: center;\n}\n.legend-top { top: 82px; }\n.legend-bottom { bottom: 2px; }\n\n.score-rail {\n  position: absolute; left: 0; right: 0; bottom: 0; height: calc(176px + var(--safe-bottom));\n  background: #fff; color: #111; display: flex; gap: 20px; align-items: flex-start;\n  overflow-x: auto; overflow-y: hidden; padding: 17px 28px calc(18px + var(--safe-bottom));\n  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;\n}\n.score-rail::-webkit-scrollbar { display: none; }\n.score-item { min-width: 92px; text-align: center; scroll-snap-align: center; cursor: pointer; user-select: none; }\n.score-circle {\n  width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 50%; border: 2px solid var(--item-color);\n  display: grid; place-items: center; background: #fff; font-size: 31px; font-weight: 600; transition: .18s ease;\n}\n.score-item.active .score-circle { background: var(--item-color); color: #060606; border-color: var(--item-color); transform: scale(1.03); }\n.score-label { font-size: 14px; line-height: 1.15; white-space: normal; }\n\n/* Tour */\n.tour-overlay { position: absolute; inset: 0; z-index: 30; background: rgba(17,29,75,.82); display: flex; align-items: flex-end; justify-content: center; padding: 0 24px calc(238px + var(--safe-bottom)); }\n.tour-overlay.hidden { display: none; }\n.tour-copy { text-align: center; max-width: 410px; }\n.tour-copy p { font-size: 22px; line-height: 1.34; margin: 0 0 28px; }\n.tour-copy button { width: 230px; border: 0; border-radius: 999px; padding: 15px; background: #fff; color: #263059; font-size: 19px; cursor: pointer; }\n\n/* Info sheet */\n.sheet-backdrop { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.48); display: flex; align-items: flex-end; }\n.sheet-backdrop.hidden { display: none; }\n.info-sheet { width: 100%; max-height: 72%; overflow: auto; background: #fff; color: #1d2630; border-radius: 24px 24px 0 0; padding: 10px 22px calc(20px + var(--safe-bottom)); }\n.sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #d5d7db; margin: 0 auto 17px; }\n.info-sheet h2 { margin: 0 0 15px; font-size: 24px; }\n.info-row { padding: 11px 0; border-bottom: 1px solid #eceff1; }\n.info-row small { display: block; color: #7d8790; margin-bottom: 3px; }\n.info-row strong { font-weight: 650; }\n.sheet-button { margin-top: 18px; width: 100%; border: 0; border-radius: 999px; background: #121a31; color: #fff; padding: 13px; }\n\n.error-toast { position: absolute; z-index: 60; left: 18px; right: 18px; top: calc(var(--safe-top) + 18px); background: #b9343a; color: #fff; border-radius: 12px; padding: 13px 15px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }\n.error-toast.hidden { display: none; }\n\n@media (min-width: 700px) {\n  #app { width: min(520px, 100%); margin: 0 auto; box-shadow: 0 0 80px rgba(0,0,0,.55); }\n  body { background: #111; }\n}\n\n:host{position:fixed;inset:0;z-index:500;background:#0b1121;font:16px/1.3 Arial,sans-serif;color:white}\n:host([hidden]){display:none}\n#guideCanvas{display:none}\n#cameraScreen:after{content:'';position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);height:min(49dvh,94vw);aspect-ratio:.76;border:2px dashed white;border-radius:50%;box-shadow:0 0 0 100vmax #0004;pointer-events:none}\n.score-item{background:white;border:0;padding:0;color:#151f33}\n.score-rail{height:142px;bottom:calc(56px + var(--safe-bottom));gap:12px;padding:14px 20px}\n.result-stage{bottom:calc(198px + var(--safe-bottom))}\n.result-base,.result-overlay{object-fit:contain}\n.result-stage{background:#131c30}\n.category-badge{color:#101630;font-weight:600;font-size:15px}\n.legend-panel{top:18%;height:65%}\n.legend-top{top:25%}.legend-bar{top:40%;height:40%;width:23px}.legend-bottom{bottom:4%}\n#doneBtn{position:absolute;bottom:0;width:100%;border:0;background:#073886;color:white;padding:15px 0 calc(15px + var(--safe-bottom));font-size:17px;cursor:pointer}\n.note{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#091636dd;border-radius:22px;font-size:12px;padding:6px 12px;white-space:nowrap}\n.tour-overlay{padding-bottom:calc(210px + var(--safe-bottom));overflow:auto}\n.tour-copy p{font-size:19px}\n@media(max-height:630px){.quality-strip{top:10px;right:70px}.quality-card{min-height:50px}.quality-card strong{font-size:13px}.tour-overlay{align-items:center;padding-bottom:0}.legend-panel{top:24%;height:65%}.legend-caption{font-size:11px}.category-badge{padding:4px}.camera-hint{bottom:100px}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n#app{font-family:Inter,Arial,sans-serif}.score-rail,.info-sheet{background:var(--bg);color:var(--ink)}.score-item,.score-circle{background:transparent;color:var(--ink)}.score-item.active .score-circle{color:#291431}.tour-overlay{background:#26132fe6}.tour-copy button,#doneBtn,.sheet-button{background:#cbb6ea;color:#2c1433;font-weight:600}.info-button{border-color:#cbb6ea}.result-stage,.note{background:#211628}.note{border-radius:20px}.scanner-line{background:#edd2ff;box-shadow:0 0 20px #ca86fd}.info-sheet{line-height:1.55}.result-shade{background:linear-gradient(90deg,#29153319,transparent 44%,#29153321)}.score-label{font-size:13px}.result-close{font-size:14px;width:auto;height:auto;padding:0 16px;line-height:40px;color:#3a1d43;border-radius:30px}\n.scan-vignette,.scan-copy,.result-shade,.note{display:none}\n.scan-oval{height:54%;top:50%;border:4px solid #fffc;border-left-color:transparent;border-right-color:transparent;outline:1px solid #fff7;outline-offset:6px;clip-path:inset(-10px 0);mask-image:linear-gradient(black 10%,transparent 14%,transparent 86%,black 90%)}\n.scanner-line{background:linear-gradient(90deg,transparent,white 45%,white 55%,transparent);filter:drop-shadow(0 0 5px white);box-shadow:none;height:4px}\n.result-stage{bottom:calc(100px + var(--safe-bottom));background:#15181b}\n.result-base,.result-overlay{object-fit:cover}\n.score-rail{bottom:0;height:calc(100px + var(--safe-bottom));padding:8px 1%;gap:0;background:white}\n.score-item{min-width:25%;color:black;scroll-snap-align:start}\n.score-circle{width:clamp(48px,14.6vw,60px);height:clamp(48px,14.6vw,60px);color:black;border-width:1px;font:600 23px Arial;margin-bottom:7px}\n.score-item.active .score-circle{color:black;transform:none}\n.score-label{font:clamp(10px,2.75vw,13px) Arial}\n.result-close,.info-button{top:calc(10px + var(--safe-top));width:32px;height:32px;padding:0;font:200 26px/30px Arial}\n.result-close{right:10px;color:#aaa;background:white;border:0}\n.info-button{left:10px;background:#014478;border:1px solid white;box-shadow:0 0 0 1px #014478;font:20px Georgia}\n.legend-panel{top:14%;height:52%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}\n.category-badge,.legend-caption,.legend-bar{position:static;min-width:0}\n.category-badge{color:white;font:14px Arial;padding:6px 9px;margin-bottom:10px;text-shadow:0 1px 3px #0006}\n.legend-caption{font:10px Arial;background:#333b;padding:3px 5px;margin-right:8px;color:white}\n.legend-bar{flex:1;width:19px;margin-right:15px}\n.info-sheet #doneBtn{position:static;padding:12px}\n@media(prefers-reduced-motion:reduce){.scanner-line{animation:none;top:50%}}\n.result-stage .note{font:11px/1.35 Arial;max-width:90%;width:max-content;white-space:normal;text-align:center;color:white;padding:6px 10px}</style>\n  <main id=\"app\">\n    <!-- CAMERA -->\n    <section id=\"cameraScreen\" class=\"screen camera-screen active\">\n      <video id=\"cameraVideo\" autoplay muted playsinline></video>\n      <canvas id=\"guideCanvas\"></canvas>\n\n      <div class=\"top-actions\">\n        <button id=\"cameraCloseBtn\" class=\"round-icon\" aria-label=\"Close\">\u00d7</button>\n      </div>\n\n      <div class=\"quality-strip\" id=\"qualityStrip\">\n        <div id=\"lightingCard\" class=\"quality-card pending\">\n          <span>Lighting</span>\n          <strong id=\"lightingText\">Checking</strong>\n        </div>\n        <div id=\"straightCard\" class=\"quality-card pending\">\n          <span>Face forward</span>\n          <strong id=\"straightText\">Checking</strong>\n        </div>\n        <div id=\"positionCard\" class=\"quality-card pending\">\n          <span>Face Position</span>\n          <strong id=\"positionText\">Checking</strong>\n        </div>\n      </div>\n\n      <div id=\"cameraHint\" class=\"camera-hint\">Center your face inside the oval</div>\n\n      <div class=\"capture-area\">\n        <button id=\"captureBtn\" class=\"capture-button\" aria-label=\"Capture photo\" disabled>\n          <span></span>\n        </button>\n        <button id=\"uploadTrigger\" class=\"upload-link\">Use a photo instead</button>\n        <input id=\"fileInput\" type=\"file\" accept=\"image/*\" hidden />\n      </div>\n    </section>\n\n    <!-- SCANNING -->\n    <section id=\"scanScreen\" class=\"screen scan-screen\">\n      <img id=\"scanPreview\" alt=\"Captured selfie\" />\n      <button class=\"result-close\" id=\"cancelScan\" aria-label=\"Cancel scan\">\u00d7</button>\n      <div class=\"scan-oval\"></div>\n      <div class=\"scanner-line\"></div>\n      <div class=\"scan-copy\">\n        <div class=\"spinner\"></div>\n        <p>Mapping facial landmarks\u2026</p>\n      </div>\n    </section>\n\n    <!-- RESULTS -->\n    <section id=\"resultScreen\" class=\"screen result-screen\">\n      <div class=\"result-stage\">\n        <img id=\"resultBase\" class=\"result-base\" alt=\"Skin analysis\" />\n        <img id=\"resultOverlay\" class=\"result-overlay\" alt=\"Analysis overlay\" />\n        <div class=\"result-shade\"></div><div class=\"note\">Experimental \u00b7 Tap image to compare</div>\n\n        <button id=\"infoBtn\" class=\"info-button\" aria-label=\"Analysis details\">i</button>\n        <button id=\"retakeBtn\" class=\"round-icon result-close\" aria-label=\"Retake\">\u00d7</button>\n\n        <div class=\"legend-panel\">\n          <div id=\"categoryBadge\" class=\"category-badge\">Hydration</div>\n          <div id=\"legendTop\" class=\"legend-caption legend-top\">Hydrated</div>\n          <div id=\"legendBar\" class=\"legend-bar\"></div>\n          <div id=\"legendBottom\" class=\"legend-caption legend-bottom\">Dry</div>\n        </div>\n      </div>\n\n      <div id=\"scoreRail\" class=\"score-rail\"></div>\n    </section>\n\n    <!-- FIRST RESULT GUIDE -->\n    <div id=\"tourOverlay\" class=\"tour-overlay hidden\">\n      <div class=\"tour-copy\">\n        <p>Tap a circle to explore a facial region. Higher scores mean less estimated concern.<br><br>Outlines mark sampled areas. Color shows photo contrast. \u201cView\u201d means no reliable score is available.</p>\n        <button id=\"tourNextBtn\">Explore results</button>\n      </div>\n    </div>\n\n    <!-- INFO SHEET -->\n    <div id=\"infoSheet\" class=\"sheet-backdrop hidden\">\n      <div class=\"info-sheet\">\n        <div class=\"sheet-handle\"></div>\n        <h2 id=\"infoTitle\">Analysis details</h2>\n        <div id=\"infoContent\"></div>\n        <button id=\"doneBtn\">Back to AnfiSkin</button><button id=\"closeInfoBtn\" class=\"sheet-button\">Close</button>\n      </div>\n    </div>\n\n    <!-- ERROR -->\n    <div id=\"errorToast\" class=\"error-toast hidden\"></div>\n  </main>\n\n  "
+ui.innerHTML="<style>:host {\n  --safe-top: env(safe-area-inset-top, 0px);\n  --safe-bottom: env(safe-area-inset-bottom, 0px);\n  --cyan: #1dd4e5;\n  --blue: #31aee8;\n  --red: #ff5948;\n  --orange: #ff981f;\n  --purple: #c36dea;\n  --pink: #ef79e4;\n  --green: #79db73;\n  --coral: #ff8b7f;\n}\n\n* { box-sizing: border-box; }\nhtml, body { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }\nbody {\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  color: #fff;\n  -webkit-font-smoothing: antialiased;\n}\nbutton { font: inherit; }\n\n#app { width: 100%; height: 100dvh; background: #000; position: relative; overflow: hidden; }\n.screen { display: none; width: 100%; height: 100%; position: absolute; inset: 0; }\n.screen.active { display: block; }\n\n/* Camera */\n.camera-screen { background: #000; }\n#cameraVideo, #guideCanvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n#cameraVideo { transform: scaleX(-1); background: #050505; }\n#guideCanvas { transform: scaleX(-1); pointer-events: none; }\n\n.top-actions { position: absolute; right: 18px; top: calc(var(--safe-top) + 18px); z-index: 8; }\n.round-icon {\n  width: 52px; height: 52px; border-radius: 50%; border: 0;\n  background: rgba(255,255,255,.93); color: #8b8b8b; font-size: 38px; line-height: 46px;\n  box-shadow: 0 3px 20px rgba(0,0,0,.18); cursor: pointer;\n}\n\n.quality-strip {\n  position: absolute; z-index: 7; top: calc(var(--safe-top) + 84px); left: 10px; right: 10px;\n  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;\n}\n.quality-card {\n  min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center;\n  color: #fff; text-align: center; padding: 8px 4px; background: #d8494e;\n  transition: background .2s ease;\n}\n.quality-card.good { background: #18b820; }\n.quality-card.bad { background: #d8494e; }\n.quality-card.pending { background: rgba(70,70,70,.75); }\n.quality-card span { font-size: 13px; letter-spacing: .01em; }\n.quality-card strong { margin-top: 4px; font-size: 18px; font-weight: 500; }\n\n.camera-hint {\n  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 125px);\n  z-index: 7; background: rgba(0,0,0,.42); backdrop-filter: blur(9px); border-radius: 999px;\n  padding: 9px 17px; white-space: nowrap; font-size: 13px;\n}\n.capture-area {\n  position: absolute; z-index: 8; bottom: calc(var(--safe-bottom) + 22px); left: 0; right: 0;\n  display: flex; align-items: center; justify-content: center;\n}\n.capture-button {\n  width: 74px; height: 74px; padding: 5px; border-radius: 50%; border: 4px solid rgba(255,255,255,.95);\n  background: rgba(0,0,0,.22); cursor: pointer;\n}\n.capture-button span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; transition: .15s; }\n.capture-button:disabled { opacity: .36; cursor: default; }\n.capture-button:not(:disabled):active span { transform: scale(.88); }\n.upload-link {\n  position: absolute; right: 18px; color: #fff; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.35);\n  border-radius: 999px; padding: 9px 12px; font-size: 12px; cursor: pointer;\n}\n\n/* Scanning */\n.scan-screen { background: #000; }\n#scanPreview { width: 100%; height: 100%; object-fit: cover; }\n.scan-vignette { position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, transparent 32%, rgba(0,0,0,.48) 100%); }\n.scan-oval {\n  position: absolute; width: 72vw; height: 63vh; max-width: 520px; left: 50%; top: 49%; transform: translate(-50%,-50%);\n  border: 2px solid rgba(255,255,255,.65); border-radius: 50%;\n}\n.scanner-line {\n  position: absolute; left: 20%; width: 60%; height: 5px; top: 34%; z-index: 5;\n  background: #fff; border-radius: 999px; box-shadow: 0 0 11px #fff, 0 0 30px #fff, 0 0 55px rgba(255,255,255,.85);\n  animation: scan 1.45s ease-in-out infinite alternate;\n}\n@keyframes scan { from { top: 35%; opacity: .65; } to { top: 61%; opacity: 1; } }\n.scan-copy { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom) + 48px); text-align: center; font-size: 15px; }\n.spinner { width: 28px; height: 28px; margin: 0 auto 9px; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .75s linear infinite; }\n@keyframes spin { to { transform: rotate(360deg); } }\n\n/* Results */\n.result-screen { background: #000; }\n.result-stage { position: absolute; inset: 0 0 176px 0; overflow: hidden; background: #000; }\n.result-base, .result-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.result-overlay { opacity: .66; mix-blend-mode: normal; transition: opacity .2s ease; }\n.result-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 44%, rgba(0,0,0,.18)); }\n.result-close { position: absolute; right: 17px; top: calc(var(--safe-top) + 18px); z-index: 8; }\n.info-button {\n  position: absolute; left: 21px; top: calc(var(--safe-top) + 20px); z-index: 8;\n  width: 41px; height: 41px; border: 3px solid #72c5ff; background: rgba(0,0,0,.1); color: #fff;\n  font-family: Georgia, serif; font-size: 27px; line-height: 31px; cursor: pointer;\n}\n.legend-panel { position: absolute; right: 0; top: 16%; width: 132px; height: 58%; z-index: 7; pointer-events: none; }\n.category-badge {\n  position: absolute; right: 0; top: 0; min-width: 122px; padding: 11px 12px;\n  font-size: 18px; text-align: center; background: var(--cyan); color: #fff;\n}\n.legend-bar { position: absolute; right: 26px; top: 120px; width: 34px; height: 55%; background: linear-gradient(#7bd9ff,#071263); }\n.legend-caption {\n  position: absolute; right: 14px; min-width: 82px; padding: 5px 9px; background: rgba(110,110,110,.72); color: #eee;\n  font-size: 13px; text-align: center;\n}\n.legend-top { top: 82px; }\n.legend-bottom { bottom: 2px; }\n\n.score-rail {\n  position: absolute; left: 0; right: 0; bottom: 0; height: calc(176px + var(--safe-bottom));\n  background: #fff; color: #111; display: flex; gap: 20px; align-items: flex-start;\n  overflow-x: auto; overflow-y: hidden; padding: 17px 28px calc(18px + var(--safe-bottom));\n  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;\n}\n.score-rail::-webkit-scrollbar { display: none; }\n.score-item { min-width: 92px; text-align: center; scroll-snap-align: center; cursor: pointer; user-select: none; }\n.score-circle {\n  width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 50%; border: 2px solid var(--item-color);\n  display: grid; place-items: center; background: #fff; font-size: 31px; font-weight: 600; transition: .18s ease;\n}\n.score-item.active .score-circle { background: var(--item-color); color: #060606; border-color: var(--item-color); transform: scale(1.03); }\n.score-label { font-size: 14px; line-height: 1.15; white-space: normal; }\n\n/* Tour */\n.tour-overlay { position: absolute; inset: 0; z-index: 30; background: rgba(17,29,75,.82); display: flex; align-items: flex-end; justify-content: center; padding: 0 24px calc(238px + var(--safe-bottom)); }\n.tour-overlay.hidden { display: none; }\n.tour-copy { text-align: center; max-width: 410px; }\n.tour-copy p { font-size: 22px; line-height: 1.34; margin: 0 0 28px; }\n.tour-copy button { width: 230px; border: 0; border-radius: 999px; padding: 15px; background: #fff; color: #263059; font-size: 19px; cursor: pointer; }\n\n/* Info sheet */\n.sheet-backdrop { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.48); display: flex; align-items: flex-end; }\n.sheet-backdrop.hidden { display: none; }\n.info-sheet { width: 100%; max-height: 72%; overflow: auto; background: #fff; color: #1d2630; border-radius: 24px 24px 0 0; padding: 10px 22px calc(20px + var(--safe-bottom)); }\n.sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #d5d7db; margin: 0 auto 17px; }\n.info-sheet h2 { margin: 0 0 15px; font-size: 24px; }\n.info-row { padding: 11px 0; border-bottom: 1px solid #eceff1; }\n.info-row small { display: block; color: #7d8790; margin-bottom: 3px; }\n.info-row strong { font-weight: 650; }\n.sheet-button { margin-top: 18px; width: 100%; border: 0; border-radius: 999px; background: #121a31; color: #fff; padding: 13px; }\n\n.error-toast { position: absolute; z-index: 60; left: 18px; right: 18px; top: calc(var(--safe-top) + 18px); background: #b9343a; color: #fff; border-radius: 12px; padding: 13px 15px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }\n.error-toast.hidden { display: none; }\n\n@media (min-width: 700px) {\n  #app { width: min(520px, 100%); margin: 0 auto; box-shadow: 0 0 80px rgba(0,0,0,.55); }\n  body { background: #111; }\n}\n\n:host{position:fixed;inset:0;z-index:500;background:#0b1121;font:16px/1.3 Arial,sans-serif;color:white}\n:host([hidden]){display:none}\n#guideCanvas{display:none}\n#cameraScreen:after{content:'';position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);height:min(49dvh,94vw);aspect-ratio:.76;border:2px dashed white;border-radius:50%;box-shadow:0 0 0 100vmax #0004;pointer-events:none}\n.score-item{background:white;border:0;padding:0;color:#151f33}\n.score-rail{height:142px;bottom:calc(56px + var(--safe-bottom));gap:12px;padding:14px 20px}\n.result-stage{bottom:calc(198px + var(--safe-bottom))}\n.result-base,.result-overlay{object-fit:contain}\n.result-stage{background:#131c30}\n.category-badge{color:#101630;font-weight:600;font-size:15px}\n.legend-panel{top:18%;height:65%}\n.legend-top{top:25%}.legend-bar{top:40%;height:40%;width:23px}.legend-bottom{bottom:4%}\n#doneBtn{position:absolute;bottom:0;width:100%;border:0;background:#073886;color:white;padding:15px 0 calc(15px + var(--safe-bottom));font-size:17px;cursor:pointer}\n.note{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#091636dd;border-radius:22px;font-size:12px;padding:6px 12px;white-space:nowrap}\n.tour-overlay{padding-bottom:calc(210px + var(--safe-bottom));overflow:auto}\n.tour-copy p{font-size:19px}\n@media(max-height:630px){.quality-strip{top:10px;right:70px}.quality-card{min-height:50px}.quality-card strong{font-size:13px}.tour-overlay{align-items:center;padding-bottom:0}.legend-panel{top:24%;height:65%}.legend-caption{font-size:11px}.category-badge{padding:4px}.camera-hint{bottom:100px}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n#app{font-family:Inter,Arial,sans-serif}.score-rail,.info-sheet{background:var(--bg);color:var(--ink)}.score-item,.score-circle{background:transparent;color:var(--ink)}.score-item.active .score-circle{color:#291431}.tour-overlay{background:#26132fe6}.tour-copy button,#doneBtn,.sheet-button{background:#cbb6ea;color:#2c1433;font-weight:600}.info-button{border-color:#cbb6ea}.result-stage,.note{background:#211628}.note{border-radius:20px}.scanner-line{background:#edd2ff;box-shadow:0 0 20px #ca86fd}.info-sheet{line-height:1.55}.result-shade{background:linear-gradient(90deg,#29153319,transparent 44%,#29153321)}.score-label{font-size:13px}.result-close{font-size:14px;width:auto;height:auto;padding:0 16px;line-height:40px;color:#3a1d43;border-radius:30px}\n.scan-vignette,.scan-copy,.result-shade,.note{display:none}\n.scan-oval{height:54%;top:50%;border:4px solid #fffc;border-left-color:transparent;border-right-color:transparent;outline:1px solid #fff7;outline-offset:6px;clip-path:inset(-10px 0);mask-image:linear-gradient(black 10%,transparent 14%,transparent 86%,black 90%)}\n.scanner-line{background:linear-gradient(90deg,transparent,white 45%,white 55%,transparent);filter:drop-shadow(0 0 5px white);box-shadow:none;height:4px}\n.result-stage{bottom:calc(100px + var(--safe-bottom));background:#15181b}\n.result-base,.result-overlay{object-fit:cover}\n.score-rail{bottom:0;height:calc(100px + var(--safe-bottom));padding:8px 1%;gap:0;background:white}\n.score-item{min-width:25%;color:black;scroll-snap-align:start}\n.score-circle{width:clamp(48px,14.6vw,60px);height:clamp(48px,14.6vw,60px);color:black;border-width:1px;font:600 23px Arial;margin-bottom:7px}\n.score-item.active .score-circle{color:black;transform:none}\n.score-label{font:clamp(10px,2.75vw,13px) Arial}\n.result-close,.info-button{top:calc(10px + var(--safe-top));width:32px;height:32px;padding:0;font:200 26px/30px Arial}\n.result-close{right:10px;color:#aaa;background:white;border:0}\n.info-button{left:10px;background:#014478;border:1px solid white;box-shadow:0 0 0 1px #014478;font:20px Georgia}\n.legend-panel{top:14%;height:52%;display:flex;flex-direction:column;align-items:flex-end;gap:5px}\n.category-badge,.legend-caption,.legend-bar{position:static;min-width:0}\n.category-badge{color:white;font:14px Arial;padding:6px 9px;margin-bottom:10px;text-shadow:0 1px 3px #0006}\n.legend-caption{font:10px Arial;background:#333b;padding:3px 5px;margin-right:8px;color:white}\n.legend-bar{flex:1;width:19px;margin-right:15px}\n.info-sheet #doneBtn{position:static;padding:12px}\n@media(prefers-reduced-motion:reduce){.scanner-line{animation:none;top:50%}}\n.result-stage .note{font:11px/1.35 Arial;max-width:90%;width:max-content;white-space:normal;text-align:center;color:white;padding:6px 10px}\n.legend-panel{top:13.8%;height:51.8%;gap:clamp(4px,.9vh,7px)}\n.legend-bar{width:clamp(15px,4.8vw,22px);margin-right:clamp(12px,4vw,19px);opacity:.92}\n.legend-caption{font:clamp(10px,2.45vw,12px) Arial;padding:3px 6px;background:#38383bb8;letter-spacing:.2px}\n.category-badge{font:clamp(13px,3.45vw,16px) Arial;letter-spacing:.1px;margin-bottom:clamp(7px,2vh,15px);padding:6px 9px}\n.result-stage .info-button{top:calc(13px + var(--safe-top));left:13px;width:23px;height:23px;font:600 16px/19px Arial}\n.info-button:after,.result-close:after{content:'';position:absolute;inset:-10px}\n.result-close{width:29px;height:29px;font:200 23px/29px Arial;color:#b9b9be}\n.score-label{font:clamp(10px,2.78vw,14px)/1.15 Arial;letter-spacing:-.1px}\n.result-stage .note{background:#14191ec9;font:11px/1.35 Arial;bottom:10px}\n.result-overlay[hidden],.legend-panel [hidden]{display:none!important}\n</style>\n  <main id=\"app\">\n    <!-- CAMERA -->\n    <section id=\"cameraScreen\" class=\"screen camera-screen active\">\n      <video id=\"cameraVideo\" autoplay muted playsinline></video>\n      <canvas id=\"guideCanvas\"></canvas>\n\n      <div class=\"top-actions\">\n        <button id=\"cameraCloseBtn\" class=\"round-icon\" aria-label=\"Close\">\u00d7</button>\n      </div>\n\n      <div class=\"quality-strip\" id=\"qualityStrip\">\n        <div id=\"lightingCard\" class=\"quality-card pending\">\n          <span>Lighting</span>\n          <strong id=\"lightingText\">Checking</strong>\n        </div>\n        <div id=\"straightCard\" class=\"quality-card pending\">\n          <span>Face forward</span>\n          <strong id=\"straightText\">Checking</strong>\n        </div>\n        <div id=\"positionCard\" class=\"quality-card pending\">\n          <span>Face Position</span>\n          <strong id=\"positionText\">Checking</strong>\n        </div>\n      </div>\n\n      <div id=\"cameraHint\" class=\"camera-hint\">Center your face inside the oval</div>\n\n      <div class=\"capture-area\">\n        <button id=\"captureBtn\" class=\"capture-button\" aria-label=\"Capture photo\" disabled>\n          <span></span>\n        </button>\n        <button id=\"uploadTrigger\" class=\"upload-link\">Use a photo instead</button>\n        <input id=\"fileInput\" type=\"file\" accept=\"image/*\" hidden />\n      </div>\n    </section>\n\n    <!-- SCANNING -->\n    <section id=\"scanScreen\" class=\"screen scan-screen\">\n      <img id=\"scanPreview\" alt=\"Captured selfie\" />\n      <button class=\"result-close\" id=\"cancelScan\" aria-label=\"Cancel scan\">\u00d7</button>\n      <div class=\"scan-oval\"></div>\n      <div class=\"scanner-line\"></div>\n      <div class=\"scan-copy\">\n        <div class=\"spinner\"></div>\n        <p>Mapping facial landmarks\u2026</p>\n      </div>\n    </section>\n\n    <!-- RESULTS -->\n    <section id=\"resultScreen\" class=\"screen result-screen\">\n      <div class=\"result-stage\">\n        <img id=\"resultBase\" class=\"result-base\" alt=\"Skin analysis\" />\n        <img id=\"resultOverlay\" class=\"result-overlay\" alt=\"Analysis overlay\" />\n        <div class=\"result-shade\"></div><div class=\"note\">Experimental \u00b7 Tap image to compare</div>\n\n        <button id=\"infoBtn\" class=\"info-button\" aria-label=\"Analysis details\">i</button>\n        <button id=\"retakeBtn\" class=\"round-icon result-close\" aria-label=\"Retake\">\u00d7</button>\n\n        <div class=\"legend-panel\">\n          <div id=\"categoryBadge\" class=\"category-badge\">Hydration</div>\n          <div id=\"legendTop\" class=\"legend-caption legend-top\">Hydrated</div>\n          <div id=\"legendBar\" class=\"legend-bar\"></div>\n          <div id=\"legendBottom\" class=\"legend-caption legend-bottom\">Dry</div>\n        </div>\n      </div>\n\n      <div id=\"scoreRail\" class=\"score-rail\"></div>\n    </section>\n\n    <!-- FIRST RESULT GUIDE -->\n    <div id=\"tourOverlay\" class=\"tour-overlay hidden\">\n      <div class=\"tour-copy\">\n        <p>Tap a circle to explore a facial region. Higher scores mean less estimated concern.<br><br>Outlines mark sampled areas. Color shows photo contrast. \u201cView\u201d means no reliable score is available.</p>\n        <button id=\"tourNextBtn\">Explore results</button>\n      </div>\n    </div>\n\n    <!-- INFO SHEET -->\n    <div id=\"infoSheet\" class=\"sheet-backdrop hidden\">\n      <div class=\"info-sheet\">\n        <div class=\"sheet-handle\"></div>\n        <h2 id=\"infoTitle\">Analysis details</h2>\n        <div id=\"infoContent\"></div>\n        <button id=\"doneBtn\">Back to AnfiSkin</button><button id=\"closeInfoBtn\" class=\"sheet-button\">Close</button>\n      </div>\n    </div>\n\n    <!-- ERROR -->\n    <div id=\"errorToast\" class=\"error-toast hidden\"></div>\n  </main>\n\n  "
 const el=id=>ui.getElementById(id)
 let timer,seen=true,current=0,results=[],heat=[],photoInfo=''
 function switchView(id){
@@ -345,58 +346,42 @@ el('resultBase').parentElement.onclick=e=>{
 }
 const colors=['#26cbd2','#48a6d8','#ff4624','#ff9109','#00bef6','#aabace','#ce85ed','#fa86fa','#70d957','#ff9181']
 const keys=[
- ['Soft light','Highlights','#dbffff','#08c5cb'],['Low contrast','High contrast','#bfeaff','#0089cf'],
- ['Less red','More red','#ffcdba','#ef300c'],['Slight shine','Strong shine','#ffed58','#ff8000'],
- ['Light spots','Dark spots','#6ddaff','#112664'],['Face outline'],['Fine detail','Uneven','#ffea44','#210074'],
- ['Jaw outline'],['Faint lines','Strong lines','#8def78','#006000'],['Light shadow','Deep shadow','#c3ccdc','#303554']
+ ['Smoother','More texture','#0758ff','#ed1434'],['Low contrast','High contrast','#bfeaff','#0089cf'],
+ ['Slightly red','Very red','#e6a180','#ff3009'],['Slight shine','Strong shine','#ffed58','#ff8000'],
+ ['Light spots','Dark spots','#6ddaff','#112664'],['Face outline'],['Lighter detail','Darker detail','#ffea44','#210074'],
+ ['Jaw outline'],['Fine lines','Stronger lines','#84ed6a','#006000'],['']
 ]
 const descriptions=[
- 'Cheek highlights change with lighting. A dry skin type and current hydration are different. We could not reliably estimate moisture from a selfie.',
+ 'Blue shows smoother-looking areas. Warmer colors show stronger local texture contrast. Lighting, facial hair, and camera sharpening can change this pattern. This map cannot measure water content or identify dry skin.',
  'Rings show compact patches of red contrast surrounded by less red skin. This cannot identify individual lesions.',
- 'Red relative to green on the cheeks and nose. Lighting and white balance can change the result.',
+ 'The colors compare visible redness across the cheeks, nose, forehead and chin. The score uses only the cheeks and nose. Lighting and white balance affect both.',
  'The overlay shows nose and forehead reflections. The experimental score also uses surrounding facial regions. Lighting and products can mimic shine. This does not measure sebum.',
- 'Darker areas relative to nearby skin. Shadows and freckles can look similar.',
+ 'Blue dots mark small areas darker than nearby skin. The grade uses cheek, nose, forehead and under-eye features. Freckles, facial hair and shadows can create similar contrast.',
  'The outline shows the face region. Lighting changes visible brightness. We do not have reference grades to validate a radiance score.',
- 'Small changes in cheek detail, including normal skin texture and facial hair.',
+ 'The purple outline follows the cheeks and nose. Yellow and purple dots mark lighter and darker details. The score uses the cheeks only. Facial hair, shadows and image sharpening can change these details.',
  'The line follows your jaw. Natural face shape affected our model more than skin detail, so we do not use it to score firmness.',
- 'Lines show sustained directional contrast across the forehead. Hair, shadows and expression may add lines.',
- 'Under-eye contrast index. Higher numbers mean less visible shadow. This experimental index combines both eyes and adjusts the result using whole-portrait ratings. Repeated cross-validation on 119 portraits gave 60% balanced accuracy for detecting a rating of 2 or higher out of 5. These scores are not percentages of skin health. Lighting, skin tone and glasses affect it. The overlay compares shadows to the cheeks. Trained on cropped regions from <a href="https://universe.roboflow.com/pranav-kompally/dark-circle" target="_blank" rel="noreferrer">Pranav Kompally’s dark-circle dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>).'
+ 'Green traces follow visible lines near the eyes, mouth and forehead. The score uses only the forehead. Shadows, hair and expressions can also create lines. Line strength describes image contrast, not wrinkle depth.',
+ 'Under-eye contrast index. Higher numbers mean less visible shadow. This experimental index combines both eyes and adjusts the result using whole-portrait ratings. Repeated cross-validation on 119 portraits gave 60% balanced accuracy for detecting a rating of 2 or higher out of 5. These scores are not percentages of skin health. Lighting, skin tone and glasses affect it. The shading illustrates shadows around the eyes relative to each cheek. Only the areas beneath the eyes contribute to the score. Trained on cropped regions from <a href="https://universe.roboflow.com/pranav-kompally/dark-circle" target="_blank" rel="noreferrer">Pranav Kompally’s dark-circle dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>).'
 ]
 // Check local contrast in opposite directions so a single step edge cannot create a spot.
-function localEvidence(rows,width,d,i){
+function localEvidence(rows,width,d){
  const pixels=new Map(rows.map(r=>[r[5]*width+r[4],r]))
- const radius=Math.max(2,Math.round(d*(i===8?.014:.026)))
+ const radius=Math.max(2,Math.round(d*.026))
  const diagonal=Math.round(radius*.707)
  const offsets=[radius,radius*width,diagonal*(width+1),diagonal*(width-1)]
  return (x,y)=>{
   const center=y*width+x
-  const r=pixels.get(center)
   const near=[center,center-1,center+1,center-width,center+width].map(j=>pixels.get(j))
   if(near.some(v=>!v))return 0
   const lum=near.reduce((s,v)=>s+v[0],0)/5
   const red=near.reduce((s,v)=>s+v[1],0)/5
-  if(i===8){
-   // Require a dark ridge with brighter neighbours on both sides and support along its length.
-   let best=0
-   for(const [across,along] of [[offsets[1],offsets[0]],[offsets[2],offsets[3]],[offsets[3],offsets[2]]]){
-    let support=1
-    for(const j of [center-along,center,center+along]){
-     const a=pixels.get(j-across),b=pixels.get(j+across),m=pixels.get(j)
-     if(!a||!b||!m){support=0;break}
-     support=Math.min(support,(Math.min(a[0],b[0])-m[0])/(m[0]+25))
-    }
-    best=Math.max(best,support)
-   }
-   return best*12
-  }
   const ring=offsets.flatMap(j=>[pixels.get(center-j),pixels.get(center+j)])
   if(ring.some(v=>!v))return 0
   const evidence=ring.map(v=>{
    const shadow=(v[0]-lum)/(v[0]+25)
-   if(i===4)return shadow
    return Math.min((red-v[1])*1.8,shadow+.04)
   }).sort((a,b)=>a-b)
-  return evidence[1]*(i===4?4:6)
+  return evidence[1]*6
  }
 }
 function smoothOutline(points){
@@ -409,7 +394,333 @@ function smoothOutline(points){
  })
  path.closePath();return path
 }
+// Visual explanations use a separate, roll-corrected face crop. They never feed scores.
+const mapPalette=['#0758ff','#008ffa','#00bd9f','#20d455','#ffc746','#ff7d31','#ff709b','#ed1434']
+const rgbOf=hex=>[1,3,5].map(j=>parseInt(hex.slice(j,j+2),16))
+const clamp01=t=>Math.max(0,Math.min(1,t))
+function ease(a,b,x){
+ const t=clamp01((x-a)/(b-a))
+ return t*t*(3-2*t)
+}
+function ramp(stops){
+ const rgb=stops.map(rgbOf)
+ return Array.from({length:256},(_,i)=>{
+  const pos=(rgb.length-1)*i/255,k=Math.min(rgb.length-2,Math.floor(pos))
+  return rgb[k].map((a,c)=>Math.round(a+(rgb[k+1][c]-a)*(pos-k)))
+ })
+}
+// Two sliding sums keep smoothing linear in pixel count on mobile browsers.
+function boxBlur(values,w,h,r){
+ const temp=new Float32Array(values.length),out=new Float32Array(values.length)
+ function along(src,dst,lines,length,stride,pitch){
+  for(let l=0;l<lines;l++){
+   const start=l*pitch
+   let sum=0
+   for(let n=0;n<r;n++)sum+=src[start+n*stride]
+   for(let n=0;n<length;n++){
+    if(n+r<length)sum+=src[start+(n+r)*stride]
+    if(n>r)sum-=src[start+(n-r-1)*stride]
+    dst[start+n*stride]=sum/(1+Math.min(n,r)+Math.min(length-1-n,r))
+   }
+  }
+ }
+ along(values,temp,h,w,1,w)
+ along(temp,out,w,h,w,1)
+ return out
+}
+function prepareFaceMap(){
+ const d=184,s=d/shape.d,angle=shape.roll
+ const ca=Math.cos(angle)*s,sa=Math.sin(angle)*s
+ const anchor=shape.points[33]
+ const rotate=([x,y])=>[ca*(x-anchor[0])+sa*(y-anchor[1]),ca*(y-anchor[1])-sa*(x-anchor[0])]
+ const bounds=shape.oval.map(rotate),xs=bounds.map(p=>p[0]),ys=bounds.map(p=>p[1])
+ const left=Math.floor(Math.min(...xs))-16,top=Math.floor(Math.min(...ys))-16
+ const w=Math.ceil(Math.max(...xs))-left+16,h=Math.ceil(Math.max(...ys))-top+16,N=w*h
+ const project=p=>{const [x,y]=rotate(p);return [x-left,y-top]}
+ const P=shape.points.map(project)
+ const matrix=new DOMMatrix([ca,-sa,sa,ca,-ca*anchor[0]-sa*anchor[1]-left,sa*anchor[0]-ca*anchor[1]-top])
+ const crop=document.createElement('canvas');crop.width=w;crop.height=h
+ const g=crop.getContext('2d',{willReadFrequently:true})
+ g.setTransform(matrix);g.drawImage(canvas,0,0);g.resetTransform()
+ const rgba=g.getImageData(0,0,w,h).data
+ const L=new Float32Array(N),R=new Float32Array(N)
+ for(let j=0;j<N;j++){
+  const k=j*4,r=rgba[k],green=rgba[k+1],b=rgba[k+2]
+  L[j]=(r+green*2+b)/4
+  // Ratios reduce the influence of the brightness gradient across the face.
+  R[j]=Math.log((r+18)/(green+18))-.22*Math.log((green+18)/(b+18))
+ }
+ g.clearRect(0,0,w,h)
+ const mid=(a,b)=>[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2]
+ const nose=mid(6,2),center=mid(10,152)
+ const eyes=[mid(33,133),mid(362,263)]
+ const oval=shape.oval.map(project).map(([x,y])=>[center[0]+(x-center[0])*.957,center[1]+(y-center[1])*.951])
+ g.fill(smoothOutline(oval))
+ g.globalCompositeOperation='destination-out'
+ g.lineJoin='round'
+ function cut(ids,width){
+  const path=pathOf(ids.map(id=>P[id]))
+  g.fill(path);g.lineWidth=width;g.stroke(path)
+ }
+ cut([33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7],5)
+ cut([362,398,384,385,386,387,388,466,263,249,390,373,374,380,381,382],5)
+ cut([70,63,105,66,107,55,65,52,53,46],4)
+ cut([336,296,334,293,300,276,283,282,295,285],4)
+ cut([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],6)
+ for(const id of [97,326]){
+  g.beginPath();g.ellipse(P[id][0],P[id][1],d*.035,d*.019,0,0,Math.PI*2);g.fill()
+ }
+ const stencil=g.getImageData(0,0,w,h).data
+ const binary=new Float32Array(N),eligible=new Float32Array(N)
+ const browY=mid(107,336)[1]
+ const ref=(regions[0].features[0]+regions[1].features[0])/2
+ for(let j=0;j<N;j++){
+  binary[j]=stencil[j*4+3]===255?1:0
+  // Reduce coverage of shadows and hair above the brow line.
+  const top=ease(browY,browY-d*.17,Math.floor(j/w))
+  eligible[j]=binary[j]*ease(.35+.19*top,.66+.1*top,L[j]/ref)*(1-ease(240,254,L[j]))
+ }
+ const blur=(v,r)=>boxBlur(v,w,h,r)
+ const smooth=(v,r)=>blur(blur(v,r),r)
+ const feather=smooth(eligible,5),inside=blur(binary,5)
+ const mask=new Float32Array(N)
+ for(let j=0;j<N;j++)mask[j]=binary[j]*ease(.39,.89,feather[j])*ease(.27,.5,L[j]/ref)
+ function localMean(v,r){
+  const sums=smooth(v.map((a,j)=>a*eligible[j]),r),weights=smooth(eligible,r)
+  return sums.map((a,j)=>a/Math.max(.001,weights[j]))
+ }
+ function quantile(values,t){
+  const sample=[]
+  for(let j=0;j<N;j+=3)if(mask[j]>.9)sample.push(values[j])
+  sample.sort((a,b)=>a-b)
+  return sample[Math.floor(sample.length*t)]||0
+ }
+ // Smooth landmark-relative envelopes restrict each visualization to relevant skin.
+ function field(tools){
+  const values=new Float32Array(N)
+  for(const [[x,y],a,b] of tools){
+   const rx=d*a,ry=d*b
+   for(let py=Math.max(0,Math.floor(y-ry));py<Math.min(h,y+ry);py++){
+    const v=((py-y)/ry)**2
+    for(let px=Math.max(0,Math.floor(x-rx));px<Math.min(w,x+rx);px++){
+     const j=py*w+px
+     values[j]=Math.max(values[j],1-ease(.18,1,((px-x)/rx)**2+v))
+    }
+   }
+  }
+  return values
+ }
+ const forehead=mid(10,9)
+ const cheeks=[mid(116,205),mid(345,425)]
+ const chin=mid(17,152)
+ const orbital=field(eyes.map(([x,y])=>[[x,y+.021*d],.285,.194]))
+ const skin=field([[forehead,.52,.35],[nose,.19,.35],[P[1],.24,.17],[chin,.29,.158],...cheeks.map(c=>[c,.36,.29])])
+ return {w,h,N,d,P,matrix,L,R,mask,inside,ref,blur,smooth,quantile,localMean,field,eyes,orbital,skin,forehead,cheeks,chin}
+}
+function shadeMap(i,m,g){
+ const {w,h,N,L,R,mask,ref,blur,smooth,localMean,quantile,skin,orbital,eyes}=m
+ const frame=g.createImageData(w,h)
+ const palette=ramp(i===0?mapPalette:i===2?['#e6a180','#ef5626','#ff3009']:['#8194b1','#48587a','#283556'])
+ const put=(j,t,a)=>{
+  if(a<.01||!mask[j])return
+  const k=j*4,c=palette[Math.round(255*clamp01(t))]
+  frame.data[k]=c[0];frame.data[k+1]=c[1];frame.data[k+2]=c[2];frame.data[k+3]=Math.round(255*clamp01(a)*mask[j])
+ }
+ if(i===0){
+  // Band-pass luminance energy. Never treat camera brightness as a moisture measurement.
+  const fine=localMean(L,1),coarse=localMean(L,4)
+  const energy=smooth(fine.map((v,j)=>mask[j]*ease(.78,1,m.inside[j])*Math.abs(v-coarse[j])/(coarse[j]+24)),2)
+  const floor=quantile(energy,.14),peak=Math.max(.024,quantile(energy,.94)-floor)
+  for(let j=0;j<N;j++){
+   const signal=Math.max(0,(energy[j]-floor)/peak)
+   const t=signal/(1.08+signal)
+   put(j,.018+.98*Math.pow(t,.9),.74+.22*t)
+  }
+ }else if(i===2){
+  const red=localMean(R,13)
+  const zero=quantile(red,.40),scale=Math.max(.052,quantile(red,.96)-zero)
+  for(let j=0;j<N;j++){
+   const v=(red[j]-zero)/scale
+   const zone=skin[j]*(1-orbital[j])*ease(.50,.87,L[j]/ref)
+   const strength=ease(-.25,1.35,v)
+   const tier=.5*(ease(.08,.42,v)+ease(.62,.95,v))
+   put(j,tier,zone*ease(-.48,.26,v)*(.39+.48*strength))
+  }
+ }else{
+  const avg=localMean(L,4)
+  for(let j=0;j<N;j++){
+   if(!orbital[j])continue
+   const side=Math.abs((j%w)-eyes[0][0])<Math.abs((j%w)-eyes[1][0])?0:1
+   const cheek=regions[side].features[0]
+   const t=ease(.005,.38,(cheek-avg[j])/(cheek+18))
+   put(j,.32+t*.68,orbital[j]*Math.pow(t,.62)*.96)
+  }
+ }
+ g.putImageData(frame,0,0)
+}
+function spotMap(m,g){
+ const {w,h,mask,L,d,inside,blur,orbital}=m
+ const fine=blur(L,1),points=[]
+ for(const r of [4,7,10]){
+  const a=Math.round(.707*r)
+  const offsets=[r,w*r,(w+1)*a,(w-1)*a]
+  const ring=offsets.concat(offsets.map(k=>-k))
+  for(let y=r;y<h-r;y++)for(let x=r;x<w-r;x++){
+   const j=y*w+x
+   if(mask[j]<.95||orbital[j]>.14||inside[j]<.999||fine[j]<m.ref*.52)continue
+   if(fine[j]>Math.min(fine[j-1],fine[j+1],fine[j-w],fine[j+w]))continue
+   let votes=0,sum=0
+   for(const k of ring){
+    if(mask[j+k]<.72)continue
+    const delta=(fine[j+k]-fine[j])/(fine[j+k]+20)
+    if(delta>.065)votes++
+    sum+=delta
+   }
+   if(votes>=7&&sum/8>.087)points.push({x,y,t:clamp01((sum/8-.065)*4),r})
+  }
+ }
+ const picked=[],palette=ramp(['#65dfff','#02bcff','#1162b2','#172968'])
+ for(const p of points.sort((a,b)=>b.t-a.t)){
+  if(picked.some(q=>(p.x-q.x)**2+(p.y-q.y)**2<(.069*d)**2))continue
+  picked.push(p)
+  const fill='rgb('+palette[Math.round(p.t*255)]+')'
+  g.beginPath();g.arc(p.x,p.y,1.5+p.r*.19,0,Math.PI*2)
+  g.fillStyle=fill;g.fill();g.strokeStyle='#77e1ff';g.lineWidth=.85;g.stroke()
+  if(picked.length>=26)break
+ }
+}
+// Link local dark ridges only where lighter pixels flank a sustained line.
+function lineMap(m,g){
+ const {w,h,N,P,d,inside,L,mask,blur,field,eyes,forehead}=m
+ const zones=field([[forehead,.51,.285],...eyes.map(([x,y])=>[[x,y+.074*d],.335,.175]),
+  ...[61,291].map((id,k)=>[[P[id][0]+(k?1:-1)*.066*d,P[id][1]-.063*d],.125,.216])])
+ const l=blur(L,1),strength=new Float32Array(N),direction=new Int8Array(N)
+ const vectors=Array.from({length:8},(_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)])
+ const candidates=[]
+ for(let y=8;y<h-8;y++)for(let x=8;x<w-8;x++){
+  const j=y*w+x
+  if(zones[j]<.22||mask[j]<.95||inside[j]<.997||l[j]<m.ref*.59)continue
+  if(y<P[9][1]&&l[j]<m.ref*.73)continue
+  let best=.021
+  for(let k=0;k<8;k++){
+   const [dx,dy]=vectors[k]
+   const across=Math.round(dx*4)*w-Math.round(dy*4),along=Math.round(dx*2)+Math.round(dy*2)*w
+   if(l[j]>l[j+across]||l[j]>l[j-across])continue
+   let v=0
+   for(let a=-1;a<=1;a++){
+    const q=j+a*along
+    if(mask[q-across]<.65||mask[q+across]<.65){v=0;break}
+    const depth=Math.min(l[q-across],l[q+across])-l[q]
+    if(depth<1){v=0;break}
+    v+=depth
+   }
+   const score=v/(3*(l[j]+22))
+   if(score>best){best=score;strength[j]=score;direction[j]=k}
+  }
+  if(strength[j])candidates.push(j)
+ }
+ const used=new Uint8Array(N)
+ function reserve(j,r){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)used[j+y*w+x]=1}
+ const palette=ramp(['#84ff73','#35d738','#00810d'])
+ g.lineJoin='round';g.lineCap='round'
+ let count=0
+ for(const seed of candidates.sort((a,b)=>strength[b]-strength[a])){
+  if(used[seed]||strength[seed]<.035)continue
+  const line=[seed]
+  for(const sign of [-1,1]){
+   let j=seed,prev=vectors[direction[j]].map(v=>sign*v)
+   for(let step=0;step<24;step++){
+    let next=0,score=0
+    for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){
+     const q=j+y*w+x
+     if(!strength[q]||used[q]||line.includes(q))continue
+     const forward=x*prev[0]+y*prev[1],offset=Math.abs(x*prev[1]-y*prev[0])
+     if(forward<1.3||forward>3.35||offset>1.3)continue
+     const v=vectors[direction[q]],alignment=Math.abs(v[0]*prev[0]+v[1]*prev[1])
+     if(alignment<.70)continue
+     const weight=strength[q]*alignment/(1+offset*.5)
+     if(weight>score){score=weight;next=q}
+    }
+    if(!next)break
+    const v=vectors[direction[next]],orient=v[0]*prev[0]+v[1]*prev[1]<0?-1:1
+    prev=v.map(t=>t*orient)
+    j=next
+    if(sign===1)line.push(j);else line.unshift(j)
+   }
+  }
+  if(line.length<5)continue
+  const points=line.map(j=>[j%w,Math.floor(j/w)])
+  const depth=clamp01((line.reduce((a,b)=>a+strength[b],0)/line.length-.028)*9)
+  g.beginPath();g.moveTo(...points[0])
+  for(let n=1;n<points.length-1;n++){
+   const [x,y]=points[n],b=points[n+1]
+   g.quadraticCurveTo(x,y,(x+b[0])/2,(y+b[1])/2)
+  }
+  g.lineTo(...points.at(-1))
+  g.lineWidth=3.5;g.strokeStyle='rgba(133,255,106,.36)';g.stroke()
+  g.lineWidth=1.35+depth;g.strokeStyle='rgb('+palette[Math.round(255*depth)]+')';g.stroke()
+  for(const j of line)reserve(j,4)
+  if(++count>=24)break
+ }
+}
+// This guide follows the lower lids and curves across the bridge of the nose.
+// Dots represent local peaks and dips in brightness inside the guide.
+function textureMap(m,g){
+ const {P,d,w,h,L,inside,mask,blur}=m
+ function side(brow,inner,lower,outer,temple,cheek,low,fold,wing){
+  const move=(id,x,y)=>[P[id][0]+x*d,P[id][1]+y*d]
+  const sign=outer===33?-1:1
+  return [move(brow,-sign*.05,.02),move(inner,-sign*.052,.067),
+   move(lower,0,.109),move(outer,0,.056),move(temple,-sign*.04,0),
+   move(cheek,-sign*.04,0),P[low],P[fold],move(wing,0,-.02)]
+ }
+ const guide=smoothOutline([P[9],...side(107,133,145,33,116,123,214,206,129),
+  [P[5][0],P[5][1]+.026*d],...side(336,362,374,263,345,352,434,426,358).reverse()])
+ g.fill(guide)
+ const coverage=g.getImageData(0,0,w,h).data
+ g.clearRect(0,0,w,h)
+ g.strokeStyle='#d790ff';g.lineWidth=1.55;g.stroke(guide)
+ const fine=blur(L,1),base=blur(L,3),candidates=[]
+ for(let j=0;j<L.length;j++){
+  if(!coverage[4*j+3]||mask[j]<.94||inside[j]<.999)continue
+  const delta=(fine[j]-base[j])/(base[j]+20)
+  if(Math.abs(delta)<.018)continue
+  const z=Math.sign(delta)
+  if([1,-1,w,-w].some(k=>z*(fine[j+k]-fine[j])>0))continue
+  candidates.push({x:j%w,y:Math.floor(j/w),delta})
+ }
+ const picked=[]
+ for(const p of candidates.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))){
+  if(picked.some(q=>(p.x-q.x)**2+(p.y-q.y)**2<(.039*d)**2))continue
+  picked.push(p)
+  g.fillStyle=p.delta>0?'#ffea44':'#210074'
+  g.beginPath();g.arc(p.x,p.y,1.32,0,Math.PI*2);g.fill()
+  if(picked.length>=95)break
+ }
+}
+function faceOverlay(i){
+ const m=shape.mapData??=prepareFaceMap()
+ const layer=document.createElement('canvas');layer.width=m.w;layer.height=m.h
+ const g=layer.getContext('2d')
+ if(i===4)spotMap(m,g)
+ else if(i===6)textureMap(m,g)
+ else if(i===8)lineMap(m,g)
+ else shadeMap(i,m,g)
+ const dest=document.createElement('canvas');dest.width=canvas.width;dest.height=canvas.height
+ const ctx=dest.getContext('2d')
+ ctx.setTransform(m.matrix.inverse());ctx.drawImage(layer,0,0);ctx.resetTransform()
+ // A second clip at native resolution keeps interpolation outside eye and lip interiors.
+ const stencil=document.createElement('canvas');stencil.width=m.w;stencil.height=m.h
+ const sg=stencil.getContext('2d'),image=sg.createImageData(m.w,m.h)
+ for(let j=0;j<m.N;j++)image.data[4*j+3]=m.mask[j]>0?255:0
+ sg.putImageData(image,0,0);ctx.globalCompositeOperation='destination-in'
+ ctx.setTransform(m.matrix.inverse());ctx.drawImage(stencil,0,0)
+ return dest.toDataURL()
+}
+
 function paint(i,color){
+ shape.noMarks=false
+ if([0,2,4,6,8,9].includes(i))return faceOverlay(i)
  const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height
  const g=c.getContext('2d'),out=g.createImageData(c.width,c.height)
  const ref=(regions[0].features[0]+regions[1].features[0])/2
@@ -421,35 +732,36 @@ function paint(i,color){
   g.stroke(smoothOutline(i===5?shape.oval:shape.jaw))
  }else{
   const [a,b]=keys[i].slice(2).map(hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)))
-  const dots=[1,4,6].includes(i),points=[]
+  const dots=i===1,points=[]
   for(const k of groups[i]){
    const {rows,features:f}=regions[k]
-   const evidence=[1,4,8].includes(i)?localEvidence(rows,c.width,d,i):null
+   const evidence=i===1?localEvidence(rows,c.width,d):null
    const top=Math.min(...shape.zones[k].map(q=>q[1]))
    for(const [lum,red,,hp,x,y] of rows){
     const baseline=i===3&&k===2?Math.max(ref,f[0]):f[0]
     const diff=(baseline-lum)/(baseline+20)
     if(k===2&&(lum<ref*.70||y<top+d*.035))continue
-    const t=Math.min(1,evidence?evidence(x,y):[-diff*5,0,(red-f[4])*7,-diff*5,0,0,hp*9,0,0,(regions[k-4]?.features[0]-lum)/(ref+10)*3][i])
-    if(t<=(dots?.32:i===8?.28:.10))continue
+    const t=Math.min(1,evidence?evidence(x,y):-diff*5)
+    if(t<=(dots?.32:.10))continue
     const rgb=a.map((v,j)=>Math.round(v+(b[j]-v)*t))
     if(dots){points.push({x,y,t,rgb});continue}
     out.data.set([...rgb,Math.min(255,t*410)],4*(y*c.width+x))
    }
   }
   if(dots){
-   const chosen=[],r=d*(i===6?.038:.085)
+   shape.noMarks=!points.length
+   const chosen=[],r=d*.085
    for(const q of points.sort((a,b)=>b.t-a.t)){
     if(chosen.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<r))continue
     chosen.push(q)
     g.fillStyle='rgb('+q.rgb+')';g.strokeStyle=g.fillStyle;g.lineWidth=d*.012
-    g.beginPath();g.arc(q.x,q.y,d*(i===1?.026:i===6?.007:.014),0,Math.PI*2)
-    if(i===1)g.stroke();else g.fill()
-    if(chosen.length>=(i===6?85:12))break
+    g.beginPath();g.arc(q.x,q.y,d*.026,0,Math.PI*2)
+    g.stroke()
+    if(chosen.length>=12)break
    }
   }else{
    g.putImageData(out,0,0)
-   if(i===9||i===2||i===3){
+   if(i===3){
     const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height
     const m=mask.getContext('2d')
     m.drawImage(c,0,0)
@@ -475,14 +787,19 @@ function choose(i){
  const [top,bottom,a,b]=keys[i]
  el('legendTop').textContent=top
  el('legendBottom').textContent=bottom||''
- el('legendBar').style.background=bottom?'linear-gradient('+a+','+b+')':'none'
+ el('legendTop').hidden=!top
+ el('legendBar').style.background=i===0?'linear-gradient('+mapPalette.join(',')+')':
+  i===6?'linear-gradient(#ffea44 0 43%,transparent 43% 57%,#210074 57%)':
+  i===2?'linear-gradient(#e6a180 0 33%,#ef5626 33% 66%,#ff3009 66%)':
+  bottom?'linear-gradient('+a+','+b+')':'none'
  for(const k of ['legendBottom','legendBar'])el(k).hidden=!bottom
  overlay.hidden=false;el('legendBar').parentElement.style.opacity='1'
+ overlay.style.opacity=({0:.83,2:.84,4:.94,6:.90,8:.97,9:.76})[i]??.66
  overlay.src=paint(i,color)
  const note=el('resultScreen').querySelector('.note')
- const unscored={0:'Cheek highlights only · Hydration unavailable',5:'Face outline only · Radiance unavailable',7:'Jaw outline only · Firmness unavailable'}
- note.style.display=unstable.has(i)||unscored[i]||i===4||i===9?'block':'none'
- note.textContent=unscored[i]|| (unstable.has(i)?'Score varies with light · Retake in even daylight':i===9?(results[i]===null?'Both eyes must be visible · Retake':'Experimental · Under-eye shadows · Low reliability'):'Experimental · Higher = darker marks · Avg error ≈ 1 grade')
+ const unscored={0:'Texture map only · Hydration unavailable',5:'Face outline only · Radiance unavailable',7:'Jaw outline only · Firmness unavailable'}
+ note.style.display=shape.noMarks||unstable.has(i)||unscored[i]||i===4||i===9?'block':'none'
+ note.textContent=shape.noMarks&&!unstable.has(i)?'No distinct red spots to highlight':unscored[i]|| (unstable.has(i)?'Score varies with light · Retake in even daylight':i===9?(results[i]===null?'Both eyes must be visible · Retake':'Experimental · Under-eye shadows · Low reliability'):'Experimental · Higher = darker marks · Avg error ≈ 1 grade')
  for(const button of el('scoreRail').children){
   const active=Number(button.dataset.k)===i
   button.classList.toggle('active',active);button.setAttribute('aria-pressed',active)
@@ -501,6 +818,12 @@ function showScores(scores){
   btn.onclick=()=>choose(i);el('scoreRail').append(btn)
  })
  switchView('resultScreen')
+ fitPortrait()
+ choose(0)
+ if(!seen){el('tourOverlay').classList.remove('hidden');el('tourNextBtn').focus()}
+}
+function fitPortrait(){
+ if(!shape||!results.length)return
  const stage=el('resultBase').parentElement
  const scale=Math.max(stage.clientWidth/canvas.width,stage.clientHeight/canvas.height)
  for(const [axis,size,space] of [[0,canvas.width,stage.clientWidth],[1,canvas.height,stage.clientHeight]]){
@@ -513,9 +836,9 @@ function showScores(scores){
   }
  }
  for(const img of stage.querySelectorAll('img'))if(img.style.objectFit==='contain')img.style.objectPosition='center'
- choose(1)
- if(!seen){el('tourOverlay').classList.remove('hidden');el('tourNextBtn').focus()}
 }
+if(window.ResizeObserver)new ResizeObserver(fitPortrait).observe(el('resultBase').parentElement)
+else window.addEventListener('resize',fitPortrait)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)reset()})
 
 window.addEventListener('pagehide',reset);reset()
