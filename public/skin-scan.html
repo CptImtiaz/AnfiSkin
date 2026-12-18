@@ -190,21 +190,46 @@ function eyeFeatures(source,geo){
  })
 }
 
-function eyeIndex(){
+function eyeIndex(source=canvas){
  const m={"mu": [-0.2742719221540628, -0.17825227901925852, -0.07966251996745964, -0.005272194549189536, 0.009434258725984832, -0.012213866243914429, 0.1425625136391498, 0.10514157088071903, 0.04867460890885388, 0.057818337144862245, 0.03323048488490403, 0.001942907160625281, -0.0049246010949130555, 0.006536182977995466, 0.07318728267381465, 0.05669013024976409, -0.012506213942066278, 0.0052737381441430795, 0.008456746455804008, 0.0027065189326287396, -0.0010845015137017475, 0.0005541203566826668, 0.03398137580355363, 0.027777041503897117], "sd": [0.21979625723909635, 0.23228723978332824, 0.2233019251248817, 0.11305495548778503, 0.034239582649278115, 0.06204860358280914, 0.07188439336554038, 0.08616883480470983, 0.14512441505901408, 0.13106733238971296, 0.10378340485197839, 0.055922104101413225, 0.019722216049372708, 0.03516096322623604, 0.07055458267688476, 0.060048168916795756, 0.06360978061161657, 0.056703797182596154, 0.04567843960648059, 0.027366730495298357, 0.009138934910996752, 0.017600387722003223, 0.029807932535520824, 0.027590531473378324], "w": [1.934234069640967, -4.0328236947848985, -0.9733543262036289, 0.7633960484375651, 0.1833562577992586, 0.6350628185689405, 0.24343115374476043, 1.1348326957754697, 0.5489600911480339, -0.3456772963176726, 0.9353580664039366, -0.03226723587621044, 0.13788411914549598, 0.562513739697169, -0.21084361227288084, -0.14428901294258195, 0.40169076771292694, -0.4304890456137406, -0.024240646179660822, 0.08084106197009167, 0.13809860977038563, 0.10234751268165189, -0.034835293405114154, 0.27970649374369416], "b": 1.1013690701416912}
- const pair=eyeFeatures(canvas,shape)
+ const pair=eyeFeatures(source,shape)
  if(pair.some(x=>!x))return null
  const scores=pair.map(x=>1/(1+Math.exp(-x.reduce((a,v,j)=>a+(v-m.mu[j])/m.sd[j]*m.w[j],m.b))))
  return (scores[0]+scores[1])/2
 }
-function score(patches){
+function score(patches,source=canvas){
  return [{"mu": [175.59536082474227, 14.75, 10.95103092783505, 36.00257731958763, 0.2514034961294608, 0.03549046990184729, 0.04285292412889378, 0.10985952210170226, 0.08678784322435913, 0.018498169098859953, 0.021605697534668504, 0.056759900056022106, 0.008392950442834163, 0.0068692146931009805, 0.015346395723122712, 0.03569160545199635], "sd": [24.704293506459774, 8.005716385518589, 4.898964909510016, 16.33050024349483, 0.0879200345771361, 0.020201877922366173, 0.02748465393102176, 0.06016531181733251, 0.05230931444586505, 0.00955491425768832, 0.014171438842975021, 0.029699916885737834, 0.005980831377304771, 0.004882815736345805, 0.0104409398911597, 0.025479607841090237], "w": [-0.48209110626555685, 0.28814366231559896, -0.028189424741709608, 0.14083566789115873, 0.06038253476311542, -0.32753352325275853, 0.16964644416469024, -0.11085003695570678, -0.14670501984251585, -0.09904604232409915, -0.10523440932989124, -0.1192440899345397, 0.1804557141356753, 0.1892238730229858, 0.23975467647345577, 0.2708575812375146], "b": 0.7393031450707669}, {"mu": [178.81765463917526, 17.702319587628867, 12.38659793814433, 43.27577319587629, 0.2331974075288527, 0.03724010428864949, 0.04727517119282219, 0.12085955871521421, 0.08380544670174704, 0.02063474041612846, 0.023070737165545356, 0.0633333010286895, 0.008565552249415421, 0.00702667417844384, 0.019353024454620487, 0.04149132109126613], "sd": [24.224448606425803, 7.167342156516974, 6.843733552779436, 15.81364664299765, 0.08248894017858878, 0.016367332352876986, 0.02555148505192599, 0.053933724779118244, 0.047909468818935486, 0.009720606601349328, 0.011589728054037966, 0.027976253302133866, 0.005957117884853627, 0.004872460371054715, 0.035603629226633175, 0.050944841613021735], "w": [-0.07433357788846459, -0.10629966179364705, 0.19030255759668638, 0.009815219770058947, -0.021405763257024178, 0.044910549517785885, -0.12269971963675926, 0.005609432144023827, -0.3044279891289504, -0.04639182876610836, -0.08224354272275772, -0.04104267347499785, 0.01676031462056794, 0.020114138479236047, 0.07475765820829107, 0.08159742975832783], "b": -0.04260816779338767}, {"mu": [177.51546391752578, 20.047250859106523, 12.94158075601374, 47.794673539518904, 0.24673502974648706, 0.04126403501324033, 0.05268350142420934, 0.13334584061069332, 0.08432325270573193, 0.02081547171816217, 0.024398930074524622, 0.06547734021478802, 0.008521610150161832, 0.006975748037880218, 0.015594276493904323, 0.03632995071372334], "sd": [23.136344249750668, 8.878635592866003, 5.443282020132243, 16.408451037293304, 0.08628536980121279, 0.018862866420053796, 0.03046163357557088, 0.06018810833469448, 0.0495357286503908, 0.009110764753307127, 0.01395321222569476, 0.030054430338259372, 0.005277548628069641, 0.004312906321972946, 0.008891320705987865, 0.02123570100568629], "w": [-0.12039334814863539, -0.16293460134939022, 0.004801464126639378, -0.15455153206002817, -0.006785927357648831, 0.1895024807789361, -0.021702452991968074, 0.06864385888413936, -0.2640833104035492, 0.09112317758635431, -0.09310067209359008, 0.0036261723291523902, -0.022633774258801566, -0.020802489014815153, 0.0437195566871629, 0.0884332151994274], "b": 0.011133988968723548}, {"mu": [182.03994845360825, 20.65463917525773, 13.822164948453608, 50.54896907216495, 0.2149913189282445, 0.038989738675451656, 0.05169741825675064, 0.13185959532872618, 0.08082305017913498, 0.022771311733397, 0.024535776796422208, 0.06990670200135683, 0.008738154055996676, 0.0071841336637867, 0.023359653186118275, 0.0472910367305359], "sd": [26.802876408330317, 10.20302558339302, 11.4199200149585, 20.715694507720173, 0.08282086826746342, 0.019494825025474196, 0.030645039095368035, 0.06011024228872015, 0.04740863865680658, 0.013507915194527424, 0.01217319502672086, 0.03354855359669411, 0.007065837442520786, 0.005781259154356606, 0.06756283733595546, 0.08919176211692828], "w": [-0.1522141462818592, -0.007027687449141411, 0.0347750674824804, -0.009466994418921168, 0.2276448710477012, -0.03157099434310148, -0.09161957092700303, -0.056085309717794726, -0.019629515909554005, -0.002270516996398704, -0.12092130651525317, -0.023363237328820584, 0.2286373818928576, 0.23568047619771734, 0.09760153593962896, 0.12268779557635617], "b": -0.003705479054006}, {"mu": [177.97164948453604, 13.389175257731955, 10.8745704467354, 33.90807560137457, 0.23179717771162386, 0.03204975063952385, 0.03891867625214942, 0.10103991907739378, 0.08527590504617025, 0.019029628235915756, 0.020765851169314842, 0.056806994527479324, 0.008494426477614843, 0.006972627328778889, 0.02044068659433814, 0.04278621437596237], "sd": [25.958685693134385, 6.595525940779337, 7.476194787718864, 16.5660730796951, 0.08224242469214686, 0.016804955778447726, 0.022753629422822226, 0.053605010139427825, 0.048939160559461625, 0.010693484628450892, 0.011609799273589405, 0.02914675177530155, 0.006795973067311605, 0.005559581650572388, 0.04678325544216618, 0.06569425010369319], "w": [-0.07350260723860992, -0.04133516131587938, -0.007298231865551656, 0.08670440197747152, 0.07926958173208394, 0.022631567561866274, 0.07505271024486898, 0.04424743408355326, -0.15649669718433676, 0.08497827039053395, -0.05149652221605903, 0.06590896762813422, 0.328889378606241, 0.3294503234006009, 0.1041650417890195, 0.18037286349229598], "b": 0.24493956423288088}, null, {"mu": [175.59536082474227, 14.75, 10.95103092783505, 36.00257731958763, 0.2514034961294608, 0.03549046990184729, 0.04285292412889378, 0.10985952210170226, 0.08678784322435913, 0.018498169098859953, 0.021605697534668504, 0.056759900056022106, 0.008392950442834163, 0.0068692146931009805, 0.015346395723122712, 0.03569160545199635], "sd": [24.704293506459774, 8.005716385518589, 4.898964909510016, 16.33050024349483, 0.0879200345771361, 0.020201877922366173, 0.02748465393102176, 0.06016531181733251, 0.05230931444586505, 0.00955491425768832, 0.014171438842975021, 0.029699916885737834, 0.005980831377304771, 0.004882815736345805, 0.0104409398911597, 0.025479607841090237], "w": [-0.09702122442194784, -0.1703311117629299, -0.16571404174818036, -0.07232090129642421, 0.027238525314334343, 0.18037213343339056, -0.022045206273078526, 0.06703501991772445, 0.1093162383669772, 0.16647613571464678, -0.10631855319183232, -0.03686302038302086, 0.26957785606135715, 0.2719668878013628, 0.3098855368834493, 0.31483400081867424], "b": 0.38559667234725364}, {"mu": [175.59536082474227, 14.75, 10.95103092783505, 36.00257731958763, 0.2514034961294608, 0.03549046990184729, 0.04285292412889378, 0.10985952210170226, 0.08678784322435913, 0.018498169098859953, 0.021605697534668504, 0.056759900056022106, 0.008392950442834163, 0.0068692146931009805, 0.015346395723122712, 0.03569160545199635], "sd": [24.704293506459774, 8.005716385518589, 4.898964909510016, 16.33050024349483, 0.0879200345771361, 0.020201877922366173, 0.02748465393102176, 0.06016531181733251, 0.05230931444586505, 0.00955491425768832, 0.014171438842975021, 0.029699916885737834, 0.005980831377304771, 0.004882815736345805, 0.0104409398911597, 0.025479607841090237], "w": [-0.18972125721475916, 0.05080546698872603, 0.16696273843420836, 0.2098070649477017, 0.033578503066714824, 0.10825096545132563, -0.07068271619981735, 0.04192673541147113, -0.260509118577456, 0.06741961641103511, -0.07419261221095914, -0.1069584114469564, 0.03015794703115788, 0.03300791220172792, 0.17581399375458578, 0.16920428248682806], "b": 0.28691551095924905}, {"mu": [182.7242268041237, 10.667525773195877, 10.721649484536082, 29.719072164948454, 0.1925845408759498, 0.025168312114876957, 0.031050180498660714, 0.08340071302877679, 0.08225202868979246, 0.02009254651002739, 0.01908615843860755, 0.05690118347039376, 0.008697378547176195, 0.00717945260013471, 0.030629268336769, 0.056975432223894444], "sd": [37.09858148384529, 10.70490551689385, 18.845611082504465, 27.668305440399596, 0.08398142677367222, 0.02431249622700698, 0.026420630212938456, 0.07042995896284218, 0.05050579887661185, 0.021921085682369168, 0.012948323169549783, 0.04675862845003328, 0.011589343566557792, 0.009489685767618885, 0.13377616182114188, 0.17407161068294516], "w": [-0.16022855780323458, 0.10352497292118353, -0.03189662722215587, 0.06376056192716467, 0.12632261272949596, -0.22425377747022562, -0.11293734686635062, -0.07513148686585568, -0.08121497156405424, 0.028612589040159238, 0.10487329616259361, 0.03413043516335488, 0.21181759833056268, 0.1981154557302871, -0.10705124112439722, -0.13702627608885992], "b": -0.01116297417812049}, {"mu": [143.76030927835052, 16.515463917525775, 14.891752577319588, 44.21778350515464, 0.26858900956084697, 0.03992494657136744, 0.04421840548892881, 0.1167584703079009, 0.10047114839686873, 0.02794303582580657, 0.02790496296935706, 0.07882980234595094, 0.020541929756745864, 0.016753001779007622, 0.0370835533585314, 0.08928463396390662, -0.17188374895969244, 0.017185513431386187, 0.013683305172509591], "sd": [26.65966337842131, 8.948165770763815, 6.63651811582464, 17.35716078154573, 0.09132283408895045, 0.01969919584959944, 0.024462612219457672, 0.05198321158643363, 0.058664196149929876, 0.023380937500962946, 0.023457415656477586, 0.058993277132966135, 0.010340236711214723, 0.008353845989611822, 0.01929728875828257, 0.059236574749646, 0.09176451606752477, 0.057153101262361165, 0.03817925874035792], "w": [-0.2781165472096548, -0.030233002845422234, -0.08532491335495584, -0.05046467526348805, 0.06711931729077276, -0.014837219908726069, 0.0906932566700771, -0.0034726289400438567, 0.06226405961903792, 0.06555990641932538, 0.10057755573276082, 0.11144113941939639, 0.016480515974710074, 0.014961163775595145, -0.05627187034030205, -0.005928663816012663, -0.13786529596242525, -0.04470287680996749, -0.021809717035096047], "b": 0.07877569619552452}].map((m,i)=>{
-  if(i===9)return eyeIndex()
+  if(i===9)return eyeIndex(source)
   if(i===3)return shineScore(patches)
   if(i===4)return pigmentGrade(patches)/5
   if(!m||[0,7,9].includes(i))return null
   const z=predictors(patches,i).reduce((s,v,j)=>s+m.w[j]*Math.max(-3,Math.min(3,(v-m.mu[j])/m.sd[j])),m.b)
   return 1/(1+Math.exp(-z))
+ })
+}
+// Stress-test the same landmarks at two nearby exposures without altering the selfie.
+const unstable=new Set()
+function checkExposure(){
+ unstable.clear()
+ const base=score(regions)
+ const temp=document.createElement('canvas')
+ temp.width=canvas.width;temp.height=canvas.height
+ const g=temp.getContext('2d',{willReadFrequently:true})
+ const raw=ctx.getImageData(0,0,temp.width,temp.height)
+ const scaled=g.createImageData(temp.width,temp.height)
+ const variants=[.9,1.1].map(factor=>{
+  for(let j=0;j<raw.data.length;j++)scaled.data[j]=j%4===3?255:raw.data[j]*factor
+  g.putImageData(scaled,0,0)
+  return score(samplesFor(temp,shape),temp)
+ })
+ temp.width=0
+ return base.map((value,i)=>{
+  if(value===null)return null
+  const a=[value,...variants.map(row=>row[i])]
+  if(a.includes(null)||Math.max(...a)-Math.min(...a)>(i===4?.2:.12)){
+   unstable.add(i);return null
+  }
+  return value
  })
 }
 async function scan(img){
@@ -229,10 +254,10 @@ async function scan(img){
   if(shape.zones.flat().some(([x,y])=>x<1||y<1||x>=canvas.width-1||y>=canvas.height-1))return fail('Keep both cheeks and your forehead inside the frame.')
   regions=samplesFor(canvas,shape)
   const l=regions.map(v=>v.features[0])
-  if(Math.abs(l[0]-l[1])>48||l.some(v=>v<25||v>239))return fail('Use even daylight without deep shadows or glare.')
+  if(Math.abs(l[0]-l[1])>Math.min(48,.32*(l[0]+l[1])/2)||l.some(v=>v<25||v>239))return fail('Face a window with both cheeks evenly lit. Avoid side lighting and flash.')
   if(Math.max(...regions.slice(0,3).map(r=>r.features[12]+r.features[14]))<.012)return fail('The skin detail is too soft. Refocus and try again without filters.')
   photoInfo=p.length+' landmarks · One face · Exposure checked'
-  showScores(score(regions))
+  showScores(checkExposure())
  }catch(e){if(id===epoch)fail(e.message.startsWith('Move closer')?e.message:'Facial landmarks could not load. Check your connection and try again in a current browser.')}
 }
 const topics=['Hydration','Blemish prone','Redness prone','Oiliness/Shine','Dark Spots','Radiance','Texture','Firmness','Wrinkles','Dark Circles']
@@ -302,7 +327,7 @@ el('tourNextBtn').onclick=()=>{seen=true;el('tourOverlay').classList.add('hidden
 el('doneBtn').onclick=()=>{reset();location.assign('/')}
 el('infoBtn').onclick=()=>{
  el('infoTitle').textContent=topics[current]
- el('infoContent').innerHTML='<p>'+photoInfo+'</p><p>'+descriptions[current]+'</p><p>Tap the photo to compare. Swipe the circles for more views. Color shows relative image contrast, not a diagnosis or a map of detected conditions.</p><p>'+(current===4?'Experimental visual pigmentation grade. Higher means more visible pigmentation. Mean absolute error was about one grade on 22 validation photos. This may reflect lighting, skin tone or shadows. No clinical validation.':results[current]===null?'A reliable score is unavailable for this view.':'Higher numbers indicate less estimated concern. These experimental indices are based on a small training set and may be inaccurate.')+'</p>'
+ el('infoContent').innerHTML='<p>'+photoInfo+'</p><p>'+descriptions[current]+'</p><p>Tap the photo to compare. Swipe the circles for more views. Color shows relative image contrast, not a diagnosis or a map of detected conditions.</p><p>'+(unstable.has(current)?'Score withheld because small brightness changes affected this result. Retake in even daylight.':current===4?'Experimental visual pigmentation grade. Higher means more visible pigmentation. Mean absolute error was about one grade on 22 validation photos. This may reflect lighting, skin tone or shadows. No clinical validation.':results[current]===null?'A reliable score is unavailable for this view.':'Higher numbers indicate less estimated concern. These experimental indices are based on a small training set and may be inaccurate.')+'</p>'
  el('infoSheet').classList.remove('hidden');el('closeInfoBtn').focus()
 }
 el('closeInfoBtn').onclick=()=>{el('infoSheet').classList.add('hidden');el('infoBtn').focus()}
@@ -321,16 +346,63 @@ const keys=[
 ]
 const descriptions=[
  'Cheek highlights are affected by light. A selfie cannot measure moisture.',
- 'Local redness and surface contrast on the cheeks, forehead and nose. This cannot identify individual lesions.',
+ 'Rings show compact patches of red contrast surrounded by less red skin. This cannot identify individual lesions.',
  'Red relative to green on the cheeks and nose. Lighting and white balance can change the result.',
  'The overlay shows nose and forehead reflections. The experimental score also uses surrounding facial regions. Lighting and products can mimic shine. This does not measure sebum.',
  'Darker areas relative to nearby skin. Shadows and freckles can look similar.',
  'Face outline for reference only. Lighting affects visible brightness. Radiance is not scored.',
  'Small changes in cheek detail, including normal skin texture and facial hair.',
  'The jaw is outlined for reference. A photo cannot measure firmness.',
- 'Fine contrast across the forehead. Hair, shadows and expression may add lines.',
+ 'Lines show sustained directional contrast across the forehead. Hair, shadows and expression may add lines.',
  'Under-eye contrast index. Higher numbers mean less visible shadow. This experimental classifier reached 58% balanced accuracy on 119 separate portraits. Lighting, skin tone and glasses affect it. The overlay compares shadows to the cheeks. Trained on cropped regions from <a href="https://universe.roboflow.com/pranav-kompally/dark-circle" target="_blank" rel="noreferrer">Pranav Kompally’s dark-circle dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>).'
 ]
+// Check local contrast in opposite directions so a single step edge cannot create a spot.
+function localEvidence(rows,width,d,i){
+ const pixels=new Map(rows.map(r=>[r[5]*width+r[4],r]))
+ const radius=Math.max(2,Math.round(d*(i===8?.014:.026)))
+ const diagonal=Math.round(radius*.707)
+ const offsets=[radius,radius*width,diagonal*(width+1),diagonal*(width-1)]
+ return (x,y)=>{
+  const center=y*width+x
+  const r=pixels.get(center)
+  const near=[center,center-1,center+1,center-width,center+width].map(j=>pixels.get(j))
+  if(near.some(v=>!v))return 0
+  const lum=near.reduce((s,v)=>s+v[0],0)/5
+  const red=near.reduce((s,v)=>s+v[1],0)/5
+  if(i===8){
+   // Require a dark ridge with brighter neighbours on both sides and support along its length.
+   let best=0
+   for(const [across,along] of [[offsets[1],offsets[0]],[offsets[2],offsets[3]],[offsets[3],offsets[2]]]){
+    let support=1
+    for(const j of [center-along,center,center+along]){
+     const a=pixels.get(j-across),b=pixels.get(j+across),m=pixels.get(j)
+     if(!a||!b||!m){support=0;break}
+     support=Math.min(support,(Math.min(a[0],b[0])-m[0])/(m[0]+25))
+    }
+    best=Math.max(best,support)
+   }
+   return best*12
+  }
+  const ring=offsets.flatMap(j=>[pixels.get(center-j),pixels.get(center+j)])
+  if(ring.some(v=>!v))return 0
+  const evidence=ring.map(v=>{
+   const shadow=(v[0]-lum)/(v[0]+25)
+   if(i===4)return shadow
+   return Math.min((red-v[1])*1.8,shadow+.04)
+  }).sort((a,b)=>a-b)
+  return evidence[1]*(i===4?4:6)
+ }
+}
+function smoothOutline(points){
+ const path=new Path2D()
+ let prev=points.at(-1)
+ path.moveTo((prev[0]+points[0][0])/2,(prev[1]+points[0][1])/2)
+ points.forEach(([x,y],j)=>{
+  const next=points[(j+1)%points.length]
+  path.quadraticCurveTo(x,y,(x+next[0])/2,(y+next[1])/2)
+ })
+ path.closePath();return path
+}
 function paint(i,color){
  const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height
  const g=c.getContext('2d'),out=g.createImageData(c.width,c.height)
@@ -340,18 +412,20 @@ function paint(i,color){
   g.strokeStyle=i===5?'#e4ebff':color
   g.lineWidth=d*(i===5?.032:.013)
   g.shadowColor=g.strokeStyle;g.shadowBlur=g.lineWidth
-  g.stroke(pathOf(i===5?shape.oval:shape.jaw))
+  g.stroke(smoothOutline(i===5?shape.oval:shape.jaw))
  }else{
-  const [a,b]=keys[i].slice(2).map(hex=>hex.match(/../g).map(v=>parseInt(v,16)))
+  const [a,b]=keys[i].slice(2).map(hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)))
   const dots=[1,4,6].includes(i),points=[]
   for(const k of groups[i]){
    const {rows,features:f}=regions[k]
-   if(i===6){g.strokeStyle=color;g.lineWidth=d*.009;g.stroke(pathOf(shape.zones[k]))}
+   const evidence=[1,4,8].includes(i)?localEvidence(rows,c.width,d,i):null
+   const top=Math.min(...shape.zones[k].map(q=>q[1]))
    for(const [lum,red,,hp,x,y] of rows){
-    const diff=(f[0]-lum)/(f[0]+20)
-    if(k===2&&(lum<ref*.70||y<Math.min(...shape.zones[2].map(q=>q[1]))+d*.055))continue
-    const t=Math.min(1,[-diff*5,(red-f[4])*5+hp*4,(red-f[4])*7,-diff*5,diff*5,0,hp*9,0,hp*10,(ref-lum)/(ref+10)*3][i])
-    if(t<=(dots?.25:i===8?.16:.06))continue
+    const baseline=i===3&&k===2?Math.max(ref,f[0]):f[0]
+    const diff=(baseline-lum)/(baseline+20)
+    if(k===2&&(lum<ref*.70||y<top+d*.035))continue
+    const t=Math.min(1,evidence?evidence(x,y):[-diff*5,0,(red-f[4])*7,-diff*5,0,0,hp*9,0,0,(regions[k-4]?.features[0]-lum)/(ref+10)*3][i])
+    if(t<=(dots?.32:i===8?.28:.10))continue
     const rgb=a.map((v,j)=>Math.round(v+(b[j]-v)*t))
     if(dots){points.push({x,y,t,rgb});continue}
     out.data.set([...rgb,Math.min(255,t*410)],4*(y*c.width+x))
@@ -367,7 +441,23 @@ function paint(i,color){
     if(i===1)g.stroke();else g.fill()
     if(chosen.length>=(i===6?85:12))break
    }
-  }else g.putImageData(out,0,0)
+  }else{
+   g.putImageData(out,0,0)
+   if(i===9||i===2||i===3){
+    const mask=document.createElement('canvas');mask.width=c.width;mask.height=c.height
+    const m=mask.getContext('2d')
+    m.drawImage(c,0,0)
+    g.clearRect(0,0,c.width,c.height)
+    // Small, bounded smoothing pass, including browsers without canvas filters.
+    const step=Math.max(1,Math.round(d*.006))
+    g.globalCompositeOperation='lighter';g.globalAlpha=1/9
+    for(const dx of [-step,0,step])for(const dy of [-step,0,step])g.drawImage(mask,dx,dy)
+    g.globalCompositeOperation='destination-in';g.globalAlpha=1
+    const clip=new Path2D()
+    for(const k of groups[i])clip.addPath(pathOf(shape.zones[k]))
+    g.fill(clip)
+   }
+  }
  }
  return c.toDataURL()
 }
@@ -384,8 +474,8 @@ function choose(i){
  overlay.hidden=false;el('legendBar').parentElement.style.opacity='1'
  overlay.src=paint(i,color)
  const note=el('resultScreen').querySelector('.note')
- note.style.display=i===4||i===9?'block':'none'
- note.textContent=i===9?'Experimental · Under-eye contrast only · Low reliability':'Experimental · Higher = darker marks · Avg error ≈ 1 grade'
+ note.style.display=unstable.has(i)||i===4||i===9?'block':'none'
+ note.textContent=unstable.has(i)?'Score varies with light · Retake in even daylight':i===9?'Experimental · Under-eye contrast only · Low reliability':'Experimental · Higher = darker marks · Avg error ≈ 1 grade'
  for(const button of el('scoreRail').children){
   const active=Number(button.dataset.k)===i
   button.classList.toggle('active',active);button.setAttribute('aria-pressed',active)
@@ -400,7 +490,7 @@ function showScores(scores){
   if(!topics[i])return
   const btn=document.createElement('button');btn.className='score-item';btn.dataset.k=i
   btn.style.setProperty('--item-color',colors[i])
-  btn.innerHTML='<div class="score-circle">'+(i===4?'<span style="font-size:16px">≈'+Math.round(v*5)+'/5</span>':v===null?'<span style="font-size:15px">View</span>':Math.round((1-v)*100))+'</div><div class="score-label">'+topics[i]+'</div>'
+  btn.innerHTML='<div class="score-circle">'+(unstable.has(i)?'<span style="font-size:12px">Retake</span>':i===4?'<span style="font-size:16px">≈'+Math.round(v*5)+'/5</span>':v===null?'<span style="font-size:15px">View</span>':Math.round((1-v)*100))+'</div><div class="score-label">'+topics[i]+'</div>'
   btn.onclick=()=>choose(i);el('scoreRail').append(btn)
  })
  switchView('resultScreen')
